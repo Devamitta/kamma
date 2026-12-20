@@ -435,33 +435,6 @@ def sync_qwen(root: Path, commands: list[Command]) -> None:
     copy_tree_contents(TEMPLATES_DIR, target / "templates")
 
 
-def sync_pi(root: Path, commands: list[Command]) -> None:
-    """Install Kamma into pi as skills only.
-
-    pi prompt templates (``~/.pi/agent/prompts/*.md``) are static text
-    expansions, not agent-run commands, so the kamma step instructions only
-    work through the skill mechanism. An older sync wrote a duplicate
-    ``kamma*.md`` set into ``prompts/``, which shadowed the skills in the ``/``
-    menu — the sweep below removes those on every sync.
-    """
-    skills_root = root / "skills"
-
-    remove_matching(root / "prompts", "kamma*.md")
-    remove_if_exists(skills_root / "kamma")
-    remove_matching(skills_root, "kamma-*")
-
-    skill_target = skills_root / "kamma"
-    ensure_dir(skill_target)
-    shutil.copy2(SKILLS_DIR / "kamma" / "SKILL.md", skill_target / "SKILL.md")
-    for command in commands:
-        if command.base == "kamma":
-            continue
-        step_dir = skills_root / f"kamma-{command.base}"
-        write_text(step_dir / "SKILL.md", render_markdown_frontmatter(command))
-        if command.base == "0-setup":
-            copy_tree_contents(TEMPLATES_DIR, step_dir / "templates")
-
-
 def sync_omp(root: Path, commands: list[Command]) -> None:
     """Install Kamma into omp as skills only.
 
@@ -536,7 +509,6 @@ def get_targets(create: bool) -> list[Target]:
             Target(
                 "Kilo CLI", unique_paths([home / ".kilocode" for home in HOME_DIRS])
             ),
-            Target("Pi", unique_paths([home / ".pi" / "agent" for home in HOME_DIRS])),
             Target("Qwen Code", unique_paths([home / ".qwen" for home in HOME_DIRS])),
             Target("omp", AGENTS_DIRS),
         ]
@@ -556,7 +528,6 @@ def get_targets(create: bool) -> list[Target]:
             ),
             Target("Codex CLI", existing([home / ".codex" for home in HOME_DIRS])),
             Target("Kilo CLI", existing([home / ".kilocode" for home in HOME_DIRS])),
-            Target("Pi", existing([home / ".pi" / "agent" for home in HOME_DIRS])),
             Target("Qwen Code", existing([home / ".qwen" for home in HOME_DIRS])),
             Target("omp", existing(AGENTS_DIRS)),
         ]
@@ -568,7 +539,6 @@ SYNCERS = {
     "OpenCode": sync_opencode,
     "Codex CLI": sync_codex,
     "Kilo CLI": sync_kilo,
-    "Pi": sync_pi,
     "Qwen Code": sync_qwen,
     "omp": sync_omp,
 }
