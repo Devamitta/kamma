@@ -51,7 +51,9 @@ If the `spec.md` or `plan.md` contains the marker `> **Thread type:** Loop (stan
    - `kamma/workflow.md`
    - `kamma/project.md`
    - `kamma/tech.md`
+   - `kamma/threads/<thread_id>/handoff.md` (if present)
    - Verify any GitHub issue reference is visible and consistent.
+   - Cold orientation: from these files alone, state the objective, what changed, and what is unverified; if you cannot, record it as a `minor` finding against the file that failed you.
 
 2. Inspect the implementation:
    - Review the git diff and recent commits relevant to the thread.

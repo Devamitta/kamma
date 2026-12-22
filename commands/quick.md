@@ -65,7 +65,7 @@ If the work is tied to a GitHub issue, ask for or preserve the issue number and 
 
 ### 3.2 Decide the Approach
 
-1. **VERIFY GATE — establish facts before assumptions.** Any concrete claim you'll rely on (a count, a data format, a file's actual content, which code layer something lives in, which control consumes a value) must come from reading the real source — code, data, or a quick check — not from memory, a name match, or how the request framed it. If the change depends on "every place X happens," run an exhaustive sweep (grep the literal string/pattern, not just the obvious call form, and include hidden paths) before declaring the affected files complete — a partial sweep produces a plan that looks complete and isn't.
+1. **VERIFY GATE — establish facts before assumptions.** Any concrete claim you'll rely on (a count, a data format, a file's actual content, which code layer something lives in, which control consumes a value) must come from reading the real source — code, data, or a quick check — not from memory, a name match, or how the request framed it. If the change depends on "every place X happens," run an exhaustive sweep (grep the literal string/pattern, not just the obvious call form, and include hidden paths) before declaring the affected files complete — a partial sweep produces a plan that looks complete and isn't. For a rename or move, the sweep covers every referrer in the repo; consumers outside it (other repos, configs, CI, scheduled jobs, agent configs) cannot be grepped, so ask in the next question round, and update every referrer in the same change.
 
 2. Read the relevant code and project context. Identify your key assumptions — about scope, affected files, and approach. If any assumption is uncertain and getting it wrong would change what you build, surface it as a question. Batch all questions into a single round using the native question/input tool and wait. Fall back to a normal message only if no such tool is available. If everything can be confidently inferred, skip the question round and proceed.
 
@@ -177,7 +177,7 @@ There is no thread directory to archive in the quick flow — nothing to copy or
 
 **PRIVACY SCAN — always run this first. It is not optional and it is not skippable.** It runs before the issue comment (that comment is public) and before the commit message.
 
-1. Build the scan list: every file you changed, including new untracked ones (`git status --short`, `git ls-files --others --exclude-standard`). Add the draft issue comment, commit message, and commit description.
+1. Build the scan list: every file you changed, including new untracked ones (`git status --short`, `git ls-files --others --exclude-standard`). Add the draft issue comment, commit message, and commit description. If the repo has a `kamma/keep-out.txt` (one phrase per line, no blank lines — names, codenames), also scan the list with `rg -i -l -F -f kamma/keep-out.txt <files>`, skipping `keep-out.txt` itself, and check the draft issue comment, commit message, and commit description against the same phrases by hand. Matching is by substring, so every hit is a candidate finding — confirm it on the line, then locate and report it as in step 3, never printing it.
 2. Look for anything that should not go into a GitHub repo:
    - Email addresses and phone numbers.
    - Passwords, API keys, tokens, private keys, and connection strings with credentials.

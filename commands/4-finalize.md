@@ -72,7 +72,7 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 ## 5.4 PRIVACY SCAN
 **Always run this. It is not optional and it is not skippable.** It runs before the GitHub issue comment (that comment is public) and before the commit message.
 
-1. Build the scan list: every file in the thread's changed-files list, including new untracked ones (`git status --short`, `git ls-files --others --exclude-standard`). Add the draft issue comment, commit message, and commit description. Add the archived thread under `kamma/archive/` if the repo tracks it.
+1. Build the scan list: every file in the thread's changed-files list, including new untracked ones (`git status --short`, `git ls-files --others --exclude-standard`). Add the draft issue comment, commit message, and commit description. Add the archived thread under `kamma/archive/` if the repo tracks it. If the repo has a `kamma/keep-out.txt` (one phrase per line, no blank lines — names, codenames), also scan the list with `rg -i -l -F -f kamma/keep-out.txt <files>`, skipping `keep-out.txt` itself, and check the draft issue comment, commit message, and commit description against the same phrases by hand. Matching is by substring, so every hit is a candidate finding — confirm it on the line, then locate and report it as in step 3, never printing it.
 2. Look for anything that should not go into a GitHub repo:
    - Email addresses and phone numbers.
    - Passwords, API keys, tokens, private keys, and connection strings with credentials.
