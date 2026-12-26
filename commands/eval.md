@@ -39,7 +39,7 @@ Default arms: `bare`, `quick`, `full`. Offer `steps` and `egm` only when the job
 2. Eval folder: `<repo parent>/<repo name>-evals/<task id>/`. It must be outside the repo. Create it. Everything below goes in it, never inside a worktree, so the agents cannot read the pass checks.
 3. Write `task.md` there with: date, repo, full start commit sha, task text, recorded answers, pass checks (command and passes-when), the repo's own checks (tests, linter, type checker, found from the project's files), the arms and the models.
 4. For each arm run `git worktree add --detach <eval folder>/<arm> <sha>`.
-5. In each worktree, copy the gitignored agent-guide symlinks that exist in the repo (`CLAUDE.md`, `GEMINI.md`, `QWEN.md`) with `cp -P`. For every arm except `bare`, copy only `kamma/project.md`, `kamma/tech.md`, `kamma/workflow.md` and `kamma/kammika.config.json` if they exist. Never copy `kamma/threads`, `kamma/archive` or `kamma/lessons.md`: past work would leak into the run.
+5. In each worktree, copy the gitignored agent-guide symlinks that exist in the repo (`CLAUDE.md`, `GEMINI.md`) with `cp -P`. For every arm except `bare`, copy only `kamma/project.md`, `kamma/tech.md`, `kamma/workflow.md` and `kamma/kammika.config.json` if they exist. Never copy `kamma/threads`, `kamma/archive` or `kamma/lessons.md`: past work would leak into the run.
 6. Write `scorecard.md` there from the layout in section 3.5, with the arm rows empty and the prompt sizes filled by `wc -w` on the installed prompts you can find (say "not found" if you cannot).
 
 ### 2.3 Hand over

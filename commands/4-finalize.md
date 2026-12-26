@@ -101,6 +101,11 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 3. Post: `gh issue comment <number> --body "<summary>"`
 4. Close: `gh issue close <number>`
 
+---
+
+## 5.6 COMMIT MESSAGE
+**Always run this**, with or without an issue.
+
 **Always suggest a commit message and description (do NOT run `git commit`):**
 - One concise commit message line in imperative mood, lowercase first word, under 72 characters. If a GitHub issue was referenced, include it: e.g., `fix: <description> (closes #<number>)`
 - Bulleted description explaining what changed and why. One bullet per change, each a single long line — however long, never manually wrapped or split across lines. One clause only — no "and"-chains, no semicolons, no parentheticals. Go down the page, not across it.
@@ -156,7 +161,6 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
         | Gemini CLI   | `~/.gemini/GEMINI.md`                |
         | Kilo Code    | `~/.config/kilocode/AGENTS.md`       |
         | OpenCode     | `~/.config/opencode/AGENTS.md`       |
-        | Qwen Code    | `~/.qwen/QWEN.md`                    |
 
      3. If neither exists, create `~/.agents/AGENTS.md`.
 

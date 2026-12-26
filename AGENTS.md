@@ -2,7 +2,7 @@
 
 Kamma is a lightweight plan-do-review-finalize process for CLI coding agents. This
 repo *is* the framework: it ships the command prompts and a sync tool that installs
-them into whichever AI CLIs are present (Claude Code, Antigravity, Codex, Qwen, etc.).
+them into whichever AI CLIs are present (Claude Code, Antigravity, Codex, etc.).
 
 ## Repo layout
 
@@ -15,7 +15,7 @@ them into whichever AI CLIs are present (Claude Code, Antigravity, Codex, Qwen, 
   recurring mistakes into the framework prompts. `eval` runs one real job through several
   methods in separate worktrees and compares them; `evals/README.md` explains the protocol.
 - `scripts/sync.py` — detects installed CLIs and installs `commands/`,
-  `registration/`, `skills/`, `templates/` and `hooks/` into each tool's config dir.
+  `skills/`, `templates/` and `hooks/` into each tool's config dir.
   It copies (never symlinks) and skips missing tools. It also *removes*: each
   target sweeps its own kamma files before writing, so a command deleted from
   `commands/` disappears on the next sync.
@@ -23,9 +23,6 @@ them into whichever AI CLIs are present (Claude Code, Antigravity, Codex, Qwen, 
 - `hooks/kamma_gate.py` — the Claude Code enforcement hooks. `sync.py` copies this
   in and merges two entries into Claude Code's `settings.json`. No other tool has
   an equivalent yet.
-- `registration/` — per-tool registration files (`QWEN.md`, the
-  `*-extension.json` / `*-plugin.json` manifests). These are tracked sources consumed
-  by `sync.py` — don't confuse them with the root-level agent files.
 - `skills/kamma/SKILL.md` — the skill packaging of the same workflow.
 - `templates/workflow.md` — the workflow template `0-setup` writes into a project.
 - `install.sh` / `install.ps1` — bootstrap installers.
@@ -58,7 +55,7 @@ command listed in a doc but absent from the code reads as real to everyone after
 
 ## Conventions
 
-- `AGENTS.md` is the tracked master agent file. `CLAUDE.md`, `GEMINI.md`, and `QWEN.md`
+- `AGENTS.md` is the tracked master agent file. `CLAUDE.md` and `GEMINI.md`
   at the repo root are gitignored symlinks pointing here.
 - This repo dogfoods Kamma; the working `kamma/` directory is gitignored.
 - Don't commit, push, or run any git command that changes the repo unless explicitly asked; read-only git commands are fine.

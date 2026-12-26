@@ -46,7 +46,7 @@ _GH_WRITE_SUBCOMMANDS = (
     r"|field-create|field-delete)",
     r"secret\s+(set|delete)",
     r"variable\s+(set|delete)",
-    r"gist\s+(create|delete|edit|rename|clone)",
+    r"gist\s+(create|delete|edit|rename)",
     r"workflow\s+(run|enable|disable)",
     r"run\s+(cancel|rerun|delete)",
     r"cache\s+delete",
@@ -174,6 +174,36 @@ def strip_heredoc_bodies(text: str) -> str:
     return "\n".join(kept)
 
 
+# Search options that run another program: rg's --pre and --hostname-bin, git
+# grep's -O and --open-files-in-pager, and ugrep's --filter, --pager and --view.
+# Git accepts a shortened `--open`, and -O may sit in a cluster such as `-lO`.
+_SEARCH_RUNS_PROGRAM = re.compile(r"--(pre|hostname-bin|op|filter|pager|view)|-[^-]*O")
+
+
+def is_plain_search(command: str) -> bool:
+    """True for one `rg`, `grep` or `git grep` with nothing chained to it."""
+    if not re.match(r"\s*(rg|grep|git\s+grep)\s", command):
+        return False
+    # An apostrophe in a `#` comment opens a quote for the lexer but not for the
+    # shell, which could hide a command on the next line. `$` and `{` can expand
+    # into an option or a quote the lexer never sees. None of these is exempt.
+    if any(ch in command for ch in "\n${") or _runs_a_second_command(command):
+        return False
+    try:
+        lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+        lexer.whitespace_split = True
+        # To the shell, the `#` in `issue#4` does not start a comment.
+        lexer.commenters = ""
+        tokens = list(lexer)
+    except ValueError:
+        return False
+    if tokens[:1] not in (["rg"], ["grep"]) and tokens[:2] != ["git", "grep"]:
+        return False
+    if any(_SEARCH_RUNS_PROGRAM.match(t) for t in tokens):
+        return False
+    return not any(set(t) <= set(";&|<>()") for t in tokens)
+
+
 def is_write_command(command: str) -> bool:
     """True when a shell command writes to a live external system."""
     if not isinstance(command, str):
@@ -181,11 +211,16 @@ def is_write_command(command: str) -> bool:
     # A long command is routinely split across lines with a trailing backslash.
     # The patterns are single-line, so fold the continuations back first.
     folded = re.sub(r"\\\s*\n\s*", " ", strip_heredoc_bodies(command))
-    return any(p.search(folded) for p in BASH_WRITE_PATTERNS)
+    if not any(p.search(folded) for p in BASH_WRITE_PATTERNS):
+        return False
+    return not is_plain_search(command)
 
 
 def find_repo_root(start: Path) -> Path:
-    """Nearest ancestor holding a kamma/ directory, else `start` itself.
+    """Nearest ancestor holding a kamma/ setup, else `start` itself.
+
+    A kamma/ with threads/ wins over a nearer one without it, because a folder
+    such as `skills/` may hold a kamma/ that is not a setup.
 
     `quick-on` may be run from a subdirectory. Keying the marker off the raw cwd
     would write it under a hash the gate never looks up, leaving an orphan in the
@@ -195,10 +230,16 @@ def find_repo_root(start: Path) -> Path:
         current = start.resolve()
     except Exception:
         return start
+    nearest = None
     for candidate in (current, *current.parents):
-        if (candidate / "kamma").is_dir():
-            return candidate
-    return current
+        kamma = candidate / "kamma"
+        if kamma.is_dir() and not (kamma / "scripts" / "sync.py").is_file():
+            if (kamma / "threads").is_dir():
+                return candidate
+            nearest = nearest or candidate
+        if (candidate / ".git").exists():
+            break
+    return nearest or current
 
 
 def quick_marker_path(repo: Path, session_id: str) -> Path:
@@ -248,6 +289,9 @@ def _runs_a_second_command(command: str) -> bool:
 
     Inside single quotes both are plain text, so a summary in single quotes may
     hold markdown backticks. Inside double quotes the shell runs them.
+
+    An unquoted comment or `$'...'` also counts: an apostrophe in either one
+    would throw off the quote tracking here and in the lexer.
     """
     quote = ""
     escaped = False
@@ -264,6 +308,10 @@ def _runs_a_second_command(command: str) -> bool:
         elif quote == '"':
             if ch == '"':
                 quote = ""
+        elif ch == "$" and command[i + 1 : i + 2] == "'":
+            return True
+        elif ch == "#" and (i == 0 or command[i - 1].isspace()):
+            return True
         elif ch in "'\"":
             quote = ch
         elif ch == "\n":
@@ -284,6 +332,8 @@ def is_finalize_post(command: str, issue: str) -> bool:
     try:
         lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
         lexer.whitespace_split = True
+        # To the shell, the `#` in `issue#4` does not start a comment.
+        lexer.commenters = ""
         tokens = list(lexer)
     except ValueError:
         return False
@@ -344,13 +394,14 @@ def spec_gate() -> None:
     cwd = payload.get("cwd")
     if not cwd:
         return
-    repo = Path(cwd)
-    if not repo.is_dir():
+    cwd_path = Path(cwd)
+    if not cwd_path.is_dir():
         return
+    repo = find_repo_root(cwd_path)
 
     kamma_dir = repo / "kamma"
     threads_dir = kamma_dir / "threads"
-    if not kamma_dir.is_dir():
+    if not kamma_dir.is_dir() or (kamma_dir / "scripts" / "sync.py").is_file():
         return
 
     try:
@@ -379,7 +430,7 @@ def spec_gate() -> None:
         try:
             resolved_target = Path(target)
             if not resolved_target.is_absolute():
-                resolved_target = repo / resolved_target
+                resolved_target = cwd_path / resolved_target
             resolved_target = resolved_target.resolve()
         except Exception:
             return
@@ -464,7 +515,7 @@ def stop_gate() -> None:
     session_id = payload.get("session_id")
     if not cwd or not session_id:
         return
-    repo = Path(cwd)
+    repo = find_repo_root(Path(cwd))
     threads_dir = repo / "kamma" / "threads"
     if not threads_dir.is_dir():
         return

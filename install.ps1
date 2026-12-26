@@ -7,6 +7,13 @@ $ErrorActionPreference = 'Stop'
 $RepoZip = "https://github.com/bdhrs/kamma/archive/refs/heads/main.zip"
 $InstallDir = Join-Path $HOME "kamma"
 
+# The install replaces $InstallDir, which would delete a clone's history and local work
+if (Test-Path (Join-Path $InstallDir ".git")) {
+    Write-Host "$InstallDir is a git clone, so the installer will not replace it."
+    Write-Host "Update it with git, then run: uv run python scripts/sync.py --create"
+    exit 1
+}
+
 # Check for uv
 if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     Write-Host "uv is not installed. uv is required to run kamma."

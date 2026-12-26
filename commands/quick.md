@@ -246,7 +246,6 @@ There is no thread directory to archive in the quick flow — nothing to copy or
         | Gemini CLI   | `~/.gemini/GEMINI.md`                |
         | Kilo Code    | `~/.config/kilocode/AGENTS.md`       |
         | OpenCode     | `~/.config/opencode/AGENTS.md`       |
-        | Qwen Code    | `~/.qwen/QWEN.md`                    |
 
      3. If neither exists, create `~/.agents/AGENTS.md`.
 6. Keep additions minimal: one or two sentences per rule. Tell the user which file you updated and why.

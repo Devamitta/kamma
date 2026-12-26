@@ -234,6 +234,8 @@ def finalize_on(repo: Path, number: str | None = None) -> int:
         "gh issue comment 42 --body 'fixed; checked | passed && done'",
         'gh issue comment 42 --body "line one\nline two"',
         "gh issue comment 42 --body 'Fixed `parse()` and `$(not run)`'",
+        "gh issue comment 42 --body 'fixes #42, costs $5'",
+        'gh issue comment 42 --body "line one\n# heading"',
     ],
 )
 def test_marker_with_a_number_allows_comment_and_close_on_that_issue(
@@ -258,6 +260,9 @@ def test_marker_with_a_number_allows_comment_and_close_on_that_issue(
         'gh issue comment 42 --body "$(gh issue delete 9)"',
         'gh issue comment 42 --body "`gh issue delete 9`"',
         "gh issue close 42 > out.txt",
+        "gh issue close 42 -c a#b; gh issue delete 9",
+        "gh issue close 42 # it's\ngh issue delete 9 # it's",
+        "gh issue close 42 -c $'\\'' ; gh issue delete 9 #'",
         "git push --force origin main",
     ],
 )
@@ -715,6 +720,132 @@ def test_a_heredoc_body_is_not_scanned(half_repo: Path, command: str) -> None:
 def test_commands_around_a_heredoc_are_still_scanned(
     half_repo: Path, command: str
 ) -> None:
+    stdout, rc = run_gate(half_repo, "Bash", {"command": command})
+    assert rc == 0
+    assert is_denied(stdout), f"expected the gate to watch: {command!r}"
+
+
+# --- started from a subfolder ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "tool_name, tool_input",
+    [
+        ("Bash", {"command": "gh issue close 4"}),
+        ("Edit", {"file_path": "app.py"}),
+    ],
+    ids=["shell-write", "file-edit"],
+)
+def test_the_gate_works_from_a_subfolder(
+    half_repo: Path, tool_name: str, tool_input: dict
+) -> None:
+    stdout, rc = run_gate(half_repo / "src", tool_name, tool_input)
+    assert rc == 0
+    assert is_denied(stdout)
+
+
+def test_a_folder_that_merely_contains_a_kamma_folder_is_not_the_root(
+    half_repo: Path,
+) -> None:
+    """`skills/kamma/` in this repo is a skill, not a Kamma setup."""
+    (half_repo / "skills" / "kamma").mkdir(parents=True)
+    stdout, rc = run_gate(half_repo / "skills", "Edit", {"file_path": "app.py"})
+    assert rc == 0
+    assert is_denied(stdout)
+
+
+def test_the_stop_hook_works_from_a_subfolder(repo: Path) -> None:
+    thread = make_thread(repo, "20261226_done", ("spec.md",))
+    (thread / "plan.md").write_text("- [x] 1.1 Done\n")
+
+    _, rc = run_gate(repo / "src", subcommand="stop-gate")
+
+    assert rc == 2
+
+
+# --- a checkout of this repo is not a project's kamma folder -----------------
+
+
+@pytest.fixture
+def beside_checkout(tmp_path: Path) -> Path:
+    """A folder holding a Kamma checkout and a project that does not use Kamma."""
+    work = tmp_path / "work"
+    (work / "kamma" / "scripts").mkdir(parents=True)
+    (work / "kamma" / "scripts" / "sync.py").write_text("")
+    (work / "project" / "src").mkdir(parents=True)
+    return work
+
+
+@pytest.mark.parametrize(
+    "folder",
+    ["project", "project/src", "."],
+    ids=["project", "project-subfolder", "containing-folder"],
+)
+def test_a_kamma_checkout_does_not_gate_its_neighbours(
+    beside_checkout: Path, folder: str
+) -> None:
+    stdout, rc = run_gate(
+        beside_checkout / folder, "Bash", {"command": "gh issue close 4"}
+    )
+    assert rc == 0
+    assert stdout == ""
+
+
+# --- searches ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "command",
+    ["rg 'gh issue close' commands/", "gh gist clone abc"],
+)
+def test_a_search_or_a_gist_clone_is_allowed(half_repo: Path, command: str) -> None:
+    stdout, rc = run_gate(half_repo, "Bash", {"command": command})
+    assert rc == 0
+    assert stdout == ""
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "rg x && gh issue close 4",
+        "rg x; gh issue close 4",
+        "rg -l x | xargs gh issue close 4",
+        "for i in $(rg -l x); do gh issue close $i; done",
+        'rg "$(gh issue close 4)"',
+        "rg x # it's\ngh issue close 4",
+        "rg x # it's\ngh issue close 4 # it's",
+        "rg issue#4 notes.md; gh issue close 4",
+        "rg $'\\'' ; gh issue close 4 #'",
+        "git grep -lO'gh issue close 4' x",
+        "git grep --open='gh issue close 4' x",
+        "rg --hostname-bin 'gh issue close 4' x",
+        "grep --filter='*:gh issue close 4' x",
+        "grep --pager='gh issue close 4' x",
+        "grep --view='gh issue close 4' x",
+        "git grep --${opt:-open-files-in-pager}='gh issue close 4' x",
+        "git grep --{open-files-in-pager,no-color}='gh issue close 4' x",
+    ],
+    ids=[
+        "and",
+        "semicolon",
+        "pipe",
+        "loop",
+        "substitution",
+        "after-comment",
+        "between-comments",
+        "hash-inside-a-word",
+        "ansi-c-quote",
+        "clustered-pager-flag",
+        "shortened-pager-flag",
+        "rg-hostname-command",
+        "ugrep-filter",
+        "ugrep-pager",
+        "ugrep-view",
+        "variable-expansion",
+        "brace-expansion",
+    ],
+)
+def test_a_write_next_to_a_search_is_denied(half_repo: Path, command: str) -> None:
     stdout, rc = run_gate(half_repo, "Bash", {"command": command})
     assert rc == 0
     assert is_denied(stdout), f"expected the gate to watch: {command!r}"
