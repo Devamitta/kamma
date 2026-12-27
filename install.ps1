@@ -10,7 +10,7 @@ $InstallDir = Join-Path $HOME "kamma"
 # The install replaces $InstallDir, which would delete a clone's history and local work
 if (Test-Path (Join-Path $InstallDir ".git")) {
     Write-Host "$InstallDir is a git clone, so the installer will not replace it."
-    Write-Host "Update it with git, then run: uv run python scripts/sync.py --create"
+    Write-Host "Update it with git, then run: uv run python scripts/sync.py"
     exit 1
 }
 
@@ -55,4 +55,4 @@ try {
 # Run sync
 Write-Host "Syncing..."
 Set-Location $InstallDir
-uv run python scripts/sync.py --create
+uv run python scripts/sync.py

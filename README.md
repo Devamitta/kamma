@@ -47,7 +47,7 @@ Alternatively with `just`:
 just sync --create
 ```
 
-The sync tool copies the prompts to each supported AI tool's config directory. If `--create` is omitted, unsupported or missing/unstarted tools are skipped.
+The sync tool copies the prompts to each supported AI tool's config directory. If `--create` is omitted, unsupported or missing/unstarted tools are skipped. The installers do not use `--create`, so start each tool once before you install, or run `cd ~/kamma && uv run python scripts/sync.py --create` afterwards. Sync also deletes the files it once wrote for Pi and Qwen Code.
 
 Every tool gets two names. `kamma` is the full single-run cycle. `kamma-rules` is the work skill that holds the Kamma rules and loads by itself in a Kamma project.
 

@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from rich import print
+from rich.markup import escape
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -563,6 +564,86 @@ def get_targets(create: bool) -> list[Target]:
         ]
 
 
+# Every command name sync ever wrote. Anything else is the user's own.
+OLD_NAMES = (
+    "0-setup 1-plan 1-plan-egm 2-do 3-review 4-finalize 5-status "
+    "eval handoff improve kamma loop one-shot quick status"
+).split()
+
+# What sync wrote for tools it no longer supports, per folder under the home.
+REMOVED_TARGETS = {
+    ".pi/agent": [
+        "skills/kamma/SKILL.md",
+        *(f"skills/kamma-{name}/SKILL.md" for name in OLD_NAMES),
+        "skills/kamma-0-setup/templates/workflow.md",
+        "prompts/kamma.md",
+        *(f"prompts/kamma-{name}.md" for name in OLD_NAMES),
+    ],
+    ".qwen/extensions/kamma": [
+        "qwen-extension.json",
+        "QWEN.md",
+        *(f"commands/kamma/{name}.toml" for name in OLD_NAMES),
+        "templates/workflow.md",
+    ],
+}
+
+
+def is_behind_link(path: Path, home: Path) -> bool:
+    """True if a link or Windows junction below ``home`` leads to ``path``."""
+    expected = os.path.join(os.path.realpath(home), path.relative_to(home))
+    return os.path.normcase(os.path.realpath(path)) != os.path.normcase(expected)
+
+
+def warn(message: str) -> None:
+    # A file name may hold characters that this console cannot print.
+    encoding = sys.stdout.encoding or "utf-8"
+    message = message.encode(encoding, "backslashreplace").decode(encoding)
+    print(f"  [yellow]{escape(message)}[/yellow]")
+
+
+def remove_emptied_parents(path: Path, top: Path) -> None:
+    """Remove the folders from ``path`` up to ``top`` that are now empty."""
+    for folder in path.parents:
+        if any(folder.iterdir()):
+            return
+        folder.rmdir()
+        if folder == top:
+            return
+
+
+def clean_removed_target(home: Path, name: str, files: list[str]) -> None:
+    """Delete the files sync wrote under ``home / name``.
+
+    Links are kept and never followed. A folder goes only when it is empty.
+    """
+    base = home / name
+    touched: set[Path] = set()
+    for file in files:
+        path = base / file
+        try:
+            if path.is_file() and not is_behind_link(path, home):
+                path.unlink()
+                # The skill folder, or the whole Qwen extension.
+                top = base if base.name == "kamma" else base / Path(file).parts[0]
+                if top.name == "skills":
+                    top = top / Path(file).parts[1]
+                if top.name != "prompts":
+                    touched.add(top)
+                    remove_emptied_parents(path, top)
+        except OSError as exc:
+            warn(f"could not remove {path}: {exc}")
+    for folder in sorted(touched):
+        for path in folder.rglob("*"):
+            if path.is_symlink() or not path.is_dir():
+                warn(f"kept, sync did not write it: {path}")
+
+
+def clean_removed_targets() -> None:
+    for home in HOME_DIRS:
+        for name, files in REMOVED_TARGETS.items():
+            clean_removed_target(home, name, files)
+
+
 SYNCERS = {
     "Claude Code": sync_claude,
     "Antigravity": sync_antigravity,
@@ -618,6 +699,8 @@ def main() -> None:
     if errors:
         summary += f", [red]{len(errors)} failed[/red]"
     print(summary)
+
+    clean_removed_targets()
 
     if synced_labels:
         print("\n[bold]To use kamma:[/bold]")

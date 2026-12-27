@@ -14,7 +14,7 @@ done
 # The install replaces INSTALL_DIR, which would delete a clone's history and local work
 if [ -e "$INSTALL_DIR/.git" ]; then
     echo "$INSTALL_DIR is a git clone, so the installer will not replace it." >&2
-    echo "Update it with git, then run: uv run python scripts/sync.py --create" >&2
+    echo "Update it with git, then run: uv run python scripts/sync.py" >&2
     exit 1
 fi
 
@@ -52,4 +52,4 @@ mv "$TMP_DIR/kamma-main" "$INSTALL_DIR"
 # Run sync
 echo "Syncing..."
 cd "$INSTALL_DIR"
-uv run python scripts/sync.py --create
+uv run python scripts/sync.py
