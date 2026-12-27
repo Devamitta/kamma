@@ -15,7 +15,7 @@ repos:
 
       - id: pyright
         name: pyright
-        entry: uv run pyright scripts/sync.py
+        entry: uv run pyright scripts hooks tests
         language: system
         types: [python]
         pass_filenames: false

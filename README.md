@@ -126,6 +126,9 @@ whole pytest suite and the prompt lint (`scripts/prompt_lint.py`) on every commi
 The tools are pinned in the project's dev dependencies and run via `uv run`, so the
 same versions are used everywhere.
 
+`just check` runs all of these over the whole repo. GitHub runs it on Linux and macOS for
+each push to `main` and each pull request, and runs the sync tests on Windows.
+
 ---
 
 *Kamma* is a Pāḷi word for action, work, doing.
