@@ -152,7 +152,7 @@ Apply any changes and re-present until the user confirms. Then continue immediat
    - Run the verification specified in the task's `→ verify:` line.
    <!-- include: failed-check -->
    - Change `[~]` to `[x]` only after the item passes verification, or after a failure that predates this work has been recorded as pre-existing.
-   - **Context judgment (same model):** If the session context has grown heavy — many files touched, long tool chains, sense of degradation — do the leftovers sweep (Section 4.1), write a handoff and suggest starting a fresh session with the same model. Do not interrupt a fast, light session.
+   - **Context judgment (same model):** If the session context has grown heavy — many files touched, long tool chains, sense of degradation — do the leftovers sweep (its text is in Section 4.1; do not ask for testing yet), write a handoff and suggest starting a fresh session with the same model. Do not interrupt a fast, light session.
 4. At the end of each phase, run the phase's verification task.
 5. Don't defer to any external process document.
 
@@ -160,9 +160,9 @@ Apply any changes and re-present until the user confirms. Then continue immediat
 
 **Smoke gate:** before asking the user to test, run the project's full test suite (or, if none exists, a broad smoke check covering the affected areas) once — not just the per-task `→ verify:` lines. This catches pre-existing or cross-task bugs that no single task's verify line covers. Fix and re-run anything caused by this thread's changes; anything already noted at the BASELINE GATE stays pre-existing and gets reported, not silently fixed or weakened away. Note the command run, the result, and any pre-existing failures still outstanding.
 
-<!-- include: leftovers-sweep -->
+Do this sweep before you ask for testing: the session may close while the user tests.
 
-Do the sweep before you ask for testing: the session may close while the user tests.
+<!-- include: leftovers-sweep -->
 
 When all implementation work is done and locally verified, explain specifically how to test — what commands to run, what to click, what to observe, what the expected outcome is. Name the request lines only the user can try (their device or account), and any not fully done, for them to accept; only a reply that names a line counts for it. Write that reply under the line in `spec.md`: `Tested (user, <date>): "…"` when it works, or `Answer (user, <date>): "…"` when they accept a gap. Then ask:
 

@@ -97,7 +97,9 @@ You are an AI agent assistant for the Kamma spec-driven work framework. Your job
 3. Create `kamma/threads/<thread_id>/`.
 4. Write the confirmed `spec.md` and `plan.md` to the directory.
 5. If `kamma/threads.md` exists, delete it — legacy file.
-6. Announce:
-   > "New thread '<thread_id>' created. Start work with `/kamma:2-do`."
+6. Do this before you announce:
 
-<!-- include: leftovers-sweep -->
+   <!-- include: leftovers-sweep -->
+
+7. Announce:
+   > "New thread '<thread_id>' created. Start work with `/kamma:2-do`."

@@ -47,6 +47,7 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
    - `kamma/threads/<thread_id>/spec.md`
    - `kamma/threads/<thread_id>/handoff.md` (if it exists — context from a previous session)
    - `kamma/workflow.md`
+   - If `spec.md` says `**Not approved:**`, show its tasks and wait for the user to confirm them. Then remove that line.
    - If the thread references a GitHub issue, keep that number visible and unchanged throughout.
    - If `workflow.md` or `handoff.md` can't be read, say what failed, try to recover, and keep going. If `spec.md` or `plan.md` is missing, the SPEC GATE applies — do not implement; create them first.
 
@@ -60,7 +61,8 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
      4. **Implement:** Apply ONLY the approved scope.
      5. **Validate:** Run the defined validation.
      6. **Record:** Write cycle record to `cycles/NNNN_slug.md` (lean: report, analysis, approval, implementation, validation, outcome).
-     7. **Handoff:** Update `handoff.md` with current state/next action.
+     7. **Handoff:** Update `handoff.md` with current state/next action. Keep its `## Leftovers` list.
+        <!-- include: leftovers-sweep -->
      8. **Curate `learnings.md`:** Add distilled cross-cycle lessons and prune stale ones.
    - **Stop:** The loop remains open. Do not continue into the finite task-execution flow (step 4 onward).
 
@@ -72,15 +74,18 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
    - Run the verification in the task's `→ verify:` line.
    <!-- include: failed-check -->
    - Change `[~]` to `[x]` only after passing verification, or after confirming and recording that the failure is genuinely pre-existing.
-   - **Context judgment (same model):** If the session context has grown heavy — many files touched, long tool chains, sense of degradation — write a handoff and suggest starting a fresh session with the same model. Do not interrupt a fast, light session.
+   - **Context judgment (same model):** If the session context has grown heavy — many files touched, long tool chains, sense of degradation — do the leftovers sweep (step 6), write a handoff and suggest starting a fresh session with the same model. Do not interrupt a fast, light session.
 
 5. At the end of each phase, run the phase's verification task.
 
 6. **Hand off for review:**
    - After all tasks are done and locally verified, don't mark the thread fully complete yet.
    - **Smoke gate:** run the project's full test suite (or, if none exists, a broad smoke check covering the affected areas) once — not just the per-task `→ verify:` lines. This catches pre-existing or cross-task bugs that no single task's verify line covers. Fix and re-run anything caused by this thread's changes; anything already noted at the BASELINE GATE stays pre-existing and gets reported, not silently fixed or weakened away. Note the command run, the result, and any pre-existing failures still outstanding.
+   - Sweep before you ask for testing: the user may close the session.
+
+     <!-- include: leftovers-sweep -->
+
    - Ask the user to test and wait for confirmation. Name the request lines only they can try (their device or account), and any not fully done, for them to accept; only a reply that names a line counts for it. Write that reply under the line in `spec.md`: `Tested (user, <date>): "…"` when it works, or `Answer (user, <date>): "…"` when they accept a gap.
+   - Add anything the user mentioned while testing to `## Leftovers`.
    - Once confirmed: "Testing confirmed. Run `/kamma:3-review` to review this thread. For best results, run it in a fresh session."
    - The thread should only move to completion after review findings are addressed.
-
-<!-- include: leftovers-sweep -->

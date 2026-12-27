@@ -30,6 +30,7 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 If the `spec.md` or `plan.md` contains the marker `> **Thread type:** Loop (standing thread)` OR a `cycles/` directory exists:
 - **Review Cycle:** Review ONLY the most recent cycle's implementation (diff + validation evidence).
 - **Record Verdict:** Record the verdict directly in the corresponding `cycles/NNNN_slug.md`.
+- **Leftovers:** Before you stop, add anything noticed to `## Leftovers` in `handoff.md`.
 - **Keep Open:** The loop remains open for the next cycle. Do not write a whole-thread `review.md`.
 - **Stop:** Do not proceed to section 3.0.
 
@@ -185,8 +186,8 @@ Don't write `review.md` if blocking findings remain, and delete one left by an e
 
 ## 9.0 NEXT STEP
 
+<!-- include: leftovers-sweep -->
+
 - **Findings resolved:** Tell the user to run `/kamma:4-finalize`.
 - **Review clear:** State the thread is ready for `/kamma:4-finalize`.
 - **Review blocked:** State clearly what must happen first.
-
-<!-- include: leftovers-sweep -->

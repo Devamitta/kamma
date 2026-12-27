@@ -230,7 +230,11 @@ Do this after `plan.md` is drafted. It catches the most common planning failure:
 ### 2.8 Finalize the Thread
 
 1. If `kamma/threads.md` exists, delete it — legacy file.
-2. Announce with a TL;DR, not a dump:
+2. Do this before you announce:
+
+   <!-- include: leftovers-sweep -->
+
+3. Announce with a TL;DR, not a dump:
    > "New thread '<thread_id>' created. `spec.md`: <path> — `plan.md`: <path>."
    >
    > "TL;DR: <2–3 lines — what it does, the key decisions, the open risks/assumptions the Goldfish accepted>."
@@ -238,5 +242,3 @@ Do this after `plan.md` is drafted. It catches the most common planning failure:
    > "Review: <per gate, the backend and the number of Goldfish; any fallback or "not run"; total findings, accepted / rejected / escalated — counted from `egm/`>. Provisional decisions: <list, if away mode was used>."
    >
    > "Review the files if anything looks off, or start work with `/kamma:2-do`."
-
-<!-- include: leftovers-sweep -->
