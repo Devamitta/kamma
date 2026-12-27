@@ -21,8 +21,7 @@ TO-DO LIST: Keep a running to-do list for this command. Add work before you star
 
    - `"2.1_project_guide"` → "Resuming: `project.md` is done. Next: `tech.md`." Go to **Section 2.2**.
    - `"2.2_tech"` → "Resuming: `project.md` and `tech.md` are done. Next: `kamma/workflow.md`." Go to **Section 2.3**.
-   - `"2.3_workflow"` → "Resuming: docs are ready. Next: first thread." Go to **Section 3.0**.
-   - `"3.3_initial_thread_generated"` → "Already initialized. Create a thread with `/kamma:1-plan` or start work with `/kamma:2-do`." Stop here.
+   - `"2.3_workflow"` or `"3.3_initial_thread_generated"` → "Setup is complete. Create a thread with `/kamma:1-plan`, or continue an existing thread with `/kamma:2-do`." Stop here.
    - Unrecognized → say the state is unclear, make the safest assumption, and continue.
 
 ---
@@ -31,11 +30,10 @@ TO-DO LIST: Keep a running to-do list for this command. Add work before you star
 
 Give a quick overview:
 
-> "Welcome to Kamma. I'll help you set up the project in four steps:
+> "Welcome to Kamma. I'll help you set up the project in three steps:
 > 1. **Project Discovery:** Check the current directory — new or existing project?
 > 2. **Project Definition:** Define what it's for, who it's for, and the basic context.
 > 3. **Workflow Setup:** Create `kamma/workflow.md` from the standard template.
-> 4. **First Thread:** Create the first thread and plan so work can start.
 >
 > Let's get started!"
 
@@ -58,7 +56,7 @@ Give a quick overview:
 
    **If existing project:**
    - Announce that an existing project was detected.
-   - If `git status --porcelain` showed uncommitted changes: "WARNING: You have uncommitted changes. Please commit or stash them before proceeding — Kamma will be making changes."
+   - If `git status --porcelain` showed uncommitted changes: "WARNING: You have uncommitted changes. Please commit them first, or confirm that you want to continue — Kamma will be making changes."
    - **Analyze the codebase:**
      1. Announce you'll analyze the project.
      2. Start with `README.md` if it exists.
@@ -142,54 +140,4 @@ Give a quick overview:
 ### 2.4 Wrap Up Setup
 
 1. Summarize all actions taken during setup.
-2. Announce that initial setup is complete and proceed to define the first thread.
-
----
-
-## 3.0 CREATE THE FIRST THREAD
-
-### 3.1 Generate Project Requirements (New Projects Only)
-
-1. Announce you'll define high-level project requirements.
-2. Read `kamma/project.md`.
-3. Ask only what can't be answered from context. Batch with suggested answers (A–E, E = auto-generate). Wait for the response.
-4. Once you have enough, continue.
-
-### 3.2 Propose a Single Initial Thread
-
-1. Announce you'll propose an initial thread.
-2. Analyze project context and generate a single thread title.
-3. Present for review and approval.
-
-### 3.3 Create the Initial Thread Files
-
-1. Announce you'll create the thread files.
-
-2. **Generate thread files:**
-   a. Generate `spec.md` with these sections:
-      - Overview
-      - What it should do
-      - Assumptions & uncertainties
-      - Constraints
-      - How we'll know it's done
-      - What's not included
-      - If tied to a GitHub issue, include a reference near the top.
-
-   b. Generate `plan.md`:
-      - Structure must follow `kamma/workflow.md`.
-      - **Every task must include a `→ verify:` line** with the concrete check.
-      - Add an automatic verification task at the end of each phase — no manual approval gates.
-      - If tied to a GitHub issue, include the same reference near the top.
-
-   c. **Simplicity check.** Before writing, review for overengineering. Could this be simpler? If yes, simplify.
-
-   d. Create thread directory: `kamma/threads/<YYYYMMDD_shortname>/`.
-   e. Write `spec.md` and `plan.md` to the directory.
-   f. If `kamma/threads.md` exists, delete it — legacy file.
-   g. Update state: `{"last_successful_step": "3.3_initial_thread_generated"}`
-   h. Announce the thread has been created.
-
-### 3.4 Final Announcement
-
-1. The project setup and initial thread are complete.
-2. Tell the user to run `/kamma:2-do` to begin work.
+2. Announce that setup is complete. Tell the user to create the first thread with `/kamma:1-plan`.

@@ -39,11 +39,11 @@ Default arms: `bare`, `quick`, `full`. Offer `steps` and `egm` only when the job
 2. Eval folder: `<repo parent>/<repo name>-evals/<task id>/`. It must be outside the repo. Create it. Everything below goes in it, never inside a worktree, so the agents cannot read the pass checks.
 3. Write `task.md` there with: date, repo, full start commit sha, task text, recorded answers, pass checks (command and passes-when), the repo's own checks (tests, linter, type checker, found from the project's files), the arms and the models.
 4. For each arm run `git worktree add --detach <eval folder>/<arm> <sha>`.
-5. In each worktree, copy the gitignored agent-guide symlinks that exist in the repo (`CLAUDE.md`, `GEMINI.md`, `QWEN.md`) with `cp -P`. For every arm except `bare`, copy only `kamma/project.md`, `kamma/tech.md`, `kamma/workflow.md` and `kamma/kammika.config.json` if they exist. Never copy `kamma/threads`, `kamma/archive` or `kamma/lessons.md`: past work would leak into the run.
+5. In each worktree, copy the gitignored agent-guide symlinks that exist in the repo (`CLAUDE.md`, `GEMINI.md`) with `cp -P`. For every arm except `bare`, copy only `kamma/project.md`, `kamma/tech.md` and `kamma/workflow.md` if they exist. Never copy `kamma/threads`, `kamma/archive` or `kamma/lessons.md`: past work would leak into the run.
 6. Write `scorecard.md` there from the layout in section 3.5, with the arm rows empty and the prompt sizes filled by `wc -w` on the installed prompts you can find (say "not found" if you cannot).
 
 ### 2.3 Hand over
-Print, for each arm, one copy-paste line `cd <worktree> && <tool launch line with the first prompt>`. Use the launch syntax from `kamma/tech.md` for the user's tool. Then print the run rules, as short lines:
+Print, for each arm, one copy-paste line `cd <worktree> && <tool launch line with the first prompt>`. Use the launch syntax from `kamma/tech.md` for the user's tool. If `kamma/tech.md` has no launch line for that tool, ask the user for it. Then print the run rules, as short lines:
 
 - Open a fresh session per arm. Never reuse a session. Never run two arms in one folder.
 - Do not tell the agent it is in a test.
@@ -70,7 +70,10 @@ For each arm, in its worktree:
 Ask in one message, per arm: the `/cost` figures (money, input tokens, output tokens), start and end times, questions the agent asked, and the user's own minutes. Write `n/a` for anything the user does not have. Never estimate.
 
 ### 3.4 Blind review
-1. Shuffle the arms to letters A, B, C. Use `shuf`. Save the key as `<eval folder>/key.txt`. Do not read it again until section 3.5.
+1. Shuffle the arms to letters A, B, C. Run this command with the real arm names at the end. It saves the key as `<eval folder>/key.txt`. Do not read it again until section 3.5.
+   ```
+   python3 -c 'import random,string,sys; a=sys.argv[2:]; random.shuffle(a); open(sys.argv[1],"w").write("".join(f"{l} {x}\n" for l,x in zip(string.ascii_uppercase,a)))' "<eval folder>/key.txt" <arm> <arm> <arm>
+   ```
 2. Copy each patch to `<eval folder>/blind/<letter>.patch`.
 3. For each letter start one review subagent, using a model different from the one the arms used if one is available. Give it the task text, the pass checks, and the patch. Tell it: never run `git init`, never write into the project folder or a worktree, read only the patch, and read at most 10 other files. Ask it to score 1 to 5, with one sentence of proof from the patch for each: does the change do what the task asks, is anything added that was not asked, is the change as small as it can be, would a careful owner find a bug. Ask it to end with the list of real bugs or "no bugs found".
 4. Check each reported bug against the patch before you record it. A reviewer claim is not a finding until you have read the lines.

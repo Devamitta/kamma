@@ -11,6 +11,13 @@ for arg in "$@"; do
     fi
 done
 
+# The install replaces INSTALL_DIR, which would delete a clone's history and local work
+if [ -e "$INSTALL_DIR/.git" ]; then
+    echo "$INSTALL_DIR is a git clone, so the installer will not replace it." >&2
+    echo "Update it with git, then run: uv run python scripts/sync.py --create" >&2
+    exit 1
+fi
+
 # Check for uv
 if ! command -v uv &>/dev/null; then
     echo "uv is not installed. uv is required to run kamma."

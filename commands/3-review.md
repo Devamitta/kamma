@@ -123,7 +123,7 @@ Severity definitions:
 
 3. **Always state coverage, whether or not there are findings.** Note any residual risk, testing gaps, or areas not fully verified — this is not conditional on a clean result. Say what fraction of the affected data/code each verification actually exercised (a passing test over one subset is not proof the other subsets are fine) and name anything skipped entirely.
 
-3. After findings, write a concise summary:
+4. After findings, write a concise summary:
    - Review methods used
    - Overall readiness
    - Whether the thread is ready for `/kamma:4-finalize`
@@ -173,7 +173,7 @@ Or: "No findings."
 - <R<n> partly or not met: why, who must try it>
 
 ## Verdict
-PASSED | BLOCKED
+PASSED
 - Review date: YYYY-MM-DD
 - Reviewer: <identity or independent subagent>, model: <model>
 - Independence: full (separate context) | reduced (same session as implementer)
@@ -181,7 +181,7 @@ PASSED | BLOCKED
 
 Target ~30-50 lines. Keep it concise but complete enough for a future agent to understand what happened without re-running checks.
 
-Don't write `review.md` if blocking findings remain. The absence of the file signals review hasn't cleared.
+Don't write `review.md` if blocking findings remain, and delete one left by an earlier review. The absence of the file signals review hasn't cleared. So `PASSED` is the only verdict `review.md` ever holds; a loop cycle file (section 2.5) may still record `BLOCKED`.
 
 ---
 

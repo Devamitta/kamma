@@ -56,7 +56,7 @@ Infer the thread type (feature, bug, chore, refactor) from the description. Don'
 
 ### 3.2 Generate Spec and Plan
 
-**Model note (planning):** Planning is best done on the strongest reasoning model available — Claude Code: **Opus**; Antigravity: **Gemini Pro**; Qwen: **Max**; Codex: the top reasoning model; otherwise your strongest model. State this as one line to the user at the start of planning. If the user has no access to the strong variant or doesn't switch, proceed on whatever model is running — never block, never refuse, never ask via the question tool.
+**Model note (planning):** Planning is best done on the strongest reasoning model available — Claude Code: **Opus**; Antigravity: **Gemini Pro**; Codex: the top reasoning model; otherwise your strongest model. State this as one line to the user at the start of planning. If the user has no access to the strong variant or doesn't switch, proceed on whatever model is running — never block, never refuse, never ask via the question tool.
 
 1. **VERIFY GATE — establish facts before assumptions.** Any concrete claim the spec will rely on (a count, a data format, a file's actual content, which code layer something lives in, which control consumes a value) must come from reading the real source — code, data, or a quick check — not from memory, a name match, or how the request framed it. If the spec depends on "every place X happens," run an exhaustive sweep (grep the literal string/pattern, not just the obvious call form, and include hidden paths) before writing the affected-files list — a partial sweep produces a spec that looks complete and isn't. State which facts were verified this way and which remain assumptions. For a rename or move, the sweep covers every referrer in the repo; consumers outside it (other repos, configs, CI, scheduled jobs, agent configs) cannot be grepped, so ask in the next question round, and update every referrer in the same change.
 
@@ -105,7 +105,7 @@ Infer the thread type (feature, bug, chore, refactor) from the description. Don'
 
 8. **Simplicity check.** Before presenting, review the plan for overengineering. Could this be done with fewer phases, fewer files, or simpler logic? If you wrote 20 tasks and it could be 8, rewrite it. Ask yourself: would a senior engineer say this is overcomplicated? If yes, simplify. If a task touches more than ~5 files or has more than 3 acceptance criteria, split it.
 
-9. **Model Strategy** — Once the phases are finalized (after the simplicity check), insert a `## Model Strategy` table before Phase 1 — always, every plan, no opt-in question. Columns: Phase | Tier | Suggested model | Reason. Tiers: **Pro** — analysis, novel design, security-critical reasoning, review-worthy judgment — suggested model is the strong variant (Claude Code: **Opus**; Antigravity: **Gemini Pro**; Qwen: **Max**; Codex: top reasoning model; otherwise "your strongest model"). **Fast (workhorse)** — implementation, commands, verification, generation, installs, servers, mechanical edits — suggested model is the cheap variant (Claude Code: **Sonnet**; Antigravity: **Flash**; Qwen: **Flash**; otherwise "your workhorse model"). Always mixed — never all-pro. Planning itself belongs to Pro; execution belongs to Fast. **Also tag EVERY phase header with its own tier** — `## Phase 2 — <name> — *Fast*` — and make each tag agree with the table. Unattended runners resolve a task's model from the nearest preceding phase header; an untagged header is indistinguishable from a Fast one, so tag everything. The table is guidance for the human reading the plan — it tells them exactly where dropping to the workhorse is safe.
+9. **Model Strategy** — Once the phases are finalized (after the simplicity check), insert a `## Model Strategy` table before Phase 1 — always, every plan, no opt-in question. Columns: Phase | Tier | Suggested model | Reason. Tiers: **Pro** — analysis, novel design, security-critical reasoning, review-worthy judgment — suggested model is the strong variant (Claude Code: **Opus**; Antigravity: **Gemini Pro**; Codex: top reasoning model; otherwise "your strongest model"). **Fast (workhorse)** — implementation, commands, verification, generation, installs, servers, mechanical edits — suggested model is the cheap variant (Claude Code: **Sonnet**; Antigravity: **Flash**; otherwise "your workhorse model"). Always mixed — never all-pro. Planning itself belongs to Pro; execution belongs to Fast. **Also tag EVERY phase header with its own tier** — `## Phase 2 — <name> — *Fast*` — and make each tag agree with the table. Unattended runners resolve a task's model from the nearest preceding phase header; an untagged header is indistinguishable from a Fast one, so tag everything. The table is guidance for the human reading the plan — it tells them exactly where dropping to the workhorse is safe.
 
 ### 3.3 STOP 1: Present the Plan
 
@@ -242,7 +242,7 @@ Wait for the response.
    - <R<n> partly or not met: why, who must try it>
 
    ## Verdict
-   PASSED | BLOCKED
+   PASSED
    - Review date: YYYY-MM-DD
    - Reviewer: kamma (inline), or independent subagent if spawned
    ```
@@ -339,7 +339,6 @@ Wait for the response.
         | Gemini CLI   | `~/.gemini/GEMINI.md`                |
         | Kilo Code    | `~/.config/kilocode/AGENTS.md`       |
         | OpenCode     | `~/.config/opencode/AGENTS.md`       |
-        | Qwen Code    | `~/.qwen/QWEN.md`                    |
 
      3. If neither exists, create `~/.agents/AGENTS.md`.
 6. Keep additions minimal: one or two sentences per rule. Tell the user which file you updated and why.

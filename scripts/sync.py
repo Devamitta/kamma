@@ -16,7 +16,6 @@ from rich import print
 ROOT = Path(__file__).resolve().parent.parent
 COMMANDS_DIR = ROOT / "commands"
 TEMPLATES_DIR = ROOT / "templates"
-REGISTRATION_DIR = ROOT / "registration"
 SKILLS_DIR = ROOT / "skills"
 HOOKS_DIR = ROOT / "hooks"
 HOOK_MARKER = "kamma_gate.py"
@@ -189,10 +188,6 @@ def remove_marketplace_kamma() -> None:
         marketplace.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def render_toml(command: Command) -> str:
-    return f'description = "{command.description}"\nprompt = """\n{command.body}"""\n'
-
-
 def render_markdown_frontmatter(command: Command) -> str:
     return (
         "---\n"
@@ -241,10 +236,27 @@ def resolve_hook_interpreter() -> str:
     return sys.executable
 
 
-def install_kamma_gate_hooks(root: Path) -> None:
+def read_claude_settings(path: Path) -> dict:
+    """Return the settings in ``path``, or ``{}`` if there is no such file.
+
+    Raises ``ValueError`` when the file is not a JSON object, so that sync
+    stops instead of replacing the user's settings.
+    """
+    if not path.exists():
+        return {}
+    try:
+        settings = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as error:
+        raise ValueError(f"{path} is not valid JSON, fix it first: {error}") from error
+    if not isinstance(settings, dict):
+        raise ValueError(f"{path} must hold a JSON object, fix it first")
+    return settings
+
+
+def install_kamma_gate_hooks(root: Path, settings: dict) -> None:
     """Copy the gate script into ``root`` and merge its hooks into settings.json.
 
-    Reads existing settings (or starts from ``{}``), never overwrites unrelated
+    Takes the settings from ``read_claude_settings``, never overwrites unrelated
     keys, backs up the file once before the first write, and de-duplicates any
     prior kamma entries by matching on ``HOOK_MARKER`` so repeat syncs are
     idempotent.
@@ -258,15 +270,6 @@ def install_kamma_gate_hooks(root: Path) -> None:
     command_prefix = f"{shlex.quote(interpreter)} {shlex.quote(str(script_dest))}"
 
     settings_path = root / "settings.json"
-    if settings_path.exists():
-        try:
-            settings = json.loads(settings_path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            settings = {}
-    else:
-        settings = {}
-    if not isinstance(settings, dict):
-        settings = {}
 
     if settings_path.exists():
         backup_path = settings_path.with_suffix(settings_path.suffix + ".bak")
@@ -315,6 +318,8 @@ def install_kamma_gate_hooks(root: Path) -> None:
 
 
 def sync_claude(root: Path, commands: list[Command]) -> None:
+    # Read first: unusable settings must stop the sync before any file changes.
+    settings = read_claude_settings(root / "settings.json")
     target = root / "commands" / "kamma"
     remove_matching(target, "*.md")
     ensure_dir(target)
@@ -323,7 +328,7 @@ def sync_claude(root: Path, commands: list[Command]) -> None:
             shutil.copy2(command.source, root / "commands" / "kamma.md")
         else:
             shutil.copy2(command.source, target / f"{command.base}.md")
-    install_kamma_gate_hooks(root)
+    install_kamma_gate_hooks(root, settings)
 
 
 def sync_antigravity(root: Path, commands: list[Command]) -> None:
@@ -420,21 +425,6 @@ def sync_codex(root: Path, commands: list[Command]) -> None:
     copy_tree_contents(TEMPLATES_DIR, root / "templates" / "kamma")
 
 
-def sync_qwen(root: Path, commands: list[Command]) -> None:
-    target = root / "extensions" / "kamma"
-    remove_matching(target / "commands" / "kamma", "*.toml")
-    ensure_dir(target / "commands" / "kamma")
-    shutil.copy2(
-        REGISTRATION_DIR / "qwen-extension.json", target / "qwen-extension.json"
-    )
-    shutil.copy2(REGISTRATION_DIR / "QWEN.md", target / "QWEN.md")
-    for command in commands:
-        write_text(
-            target / "commands" / "kamma" / f"{command.base}.toml", render_toml(command)
-        )
-    copy_tree_contents(TEMPLATES_DIR, target / "templates")
-
-
 def sync_omp(root: Path, commands: list[Command]) -> None:
     """Install Kamma into omp as skills only.
 
@@ -509,7 +499,6 @@ def get_targets(create: bool) -> list[Target]:
             Target(
                 "Kilo CLI", unique_paths([home / ".kilocode" for home in HOME_DIRS])
             ),
-            Target("Qwen Code", unique_paths([home / ".qwen" for home in HOME_DIRS])),
             Target("omp", AGENTS_DIRS),
         ]
     else:
@@ -528,7 +517,6 @@ def get_targets(create: bool) -> list[Target]:
             ),
             Target("Codex CLI", existing([home / ".codex" for home in HOME_DIRS])),
             Target("Kilo CLI", existing([home / ".kilocode" for home in HOME_DIRS])),
-            Target("Qwen Code", existing([home / ".qwen" for home in HOME_DIRS])),
             Target("omp", existing(AGENTS_DIRS)),
         ]
 
@@ -539,7 +527,6 @@ SYNCERS = {
     "OpenCode": sync_opencode,
     "Codex CLI": sync_codex,
     "Kilo CLI": sync_kilo,
-    "Qwen Code": sync_qwen,
     "omp": sync_omp,
 }
 
