@@ -37,3 +37,5 @@ You are an AI agent. Your job is to write a handoff file that preserves your cur
 3. If a `handoff.md` already exists, overwrite it — but preserve any still-relevant context from the previous handoff.
 
 4. Announce that the handoff was written and which thread it belongs to.
+
+<!-- include: leftovers-sweep -->

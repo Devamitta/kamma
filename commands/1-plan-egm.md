@@ -56,6 +56,8 @@ At Gate 1 you may also pass a list of facts you verified, labelled "claims to re
 
 Every Goldfish is **strictly read-only**: it reports findings and modifies nothing. Every finding carries a severity — **Blocker** (the artifact is wrong or unusable as written), **Major** (a real gap that must be fixed), or **Nit** (worth fixing, never worth blocking on).
 
+<!-- include: subagent-effort -->
+
 **Hard stop:** if your harness cannot spawn subagents and the owner named no external CLI, stop and tell the user: a review done inside your own context is not a Goldfish review. Recommend `/kamma:1-plan` (the plain planner, which needs no subagents) instead. Never substitute a self-review, even labelled one.
 
 **Failure handling:** if a Goldfish fails or returns nothing, retry it once on the same backend, or switch to the next backend in the fallback order (section 1.2.4). A switch counts as the retry. Only when every backend has failed, mark that gate "not run" and say so explicitly — never record a failed or empty review as "no findings".
@@ -236,3 +238,5 @@ Do this after `plan.md` is drafted. It catches the most common planning failure:
    > "Review: <per gate, the backend and the number of Goldfish; any fallback or "not run"; total findings, accepted / rejected / escalated — counted from `egm/`>. Provisional decisions: <list, if away mode was used>."
    >
    > "Review the files if anything looks off, or start work with `/kamma:2-do`."
+
+<!-- include: leftovers-sweep -->

@@ -99,3 +99,5 @@ You are an AI agent assistant for the Kamma spec-driven work framework. Your job
 5. If `kamma/threads.md` exists, delete it — legacy file.
 6. Announce:
    > "New thread '<thread_id>' created. Start work with `/kamma:2-do`."
+
+<!-- include: leftovers-sweep -->

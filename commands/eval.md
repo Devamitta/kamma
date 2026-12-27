@@ -76,6 +76,7 @@ Ask in one message, per arm: the `/cost` figures (money, input tokens, output to
    ```
 2. Copy each patch to `<eval folder>/blind/<letter>.patch`.
 3. For each letter start one review subagent, using a model different from the one the arms used if one is available. Give it the task text, the pass checks, and the patch. Tell it: never run `git init`, never write into the project folder or a worktree, read only the patch, and read at most 10 other files. Ask it to score 1 to 5, with one sentence of proof from the patch for each: does the change do what the task asks, is anything added that was not asked, is the change as small as it can be, would a careful owner find a bug. Ask it to end with the list of real bugs or "no bugs found".
+   <!-- include: subagent-effort -->
 4. Check each reported bug against the patch before you record it. A reviewer claim is not a finding until you have read the lines.
 5. Run the reviewers one after the other if any returns a rate-limit error.
 

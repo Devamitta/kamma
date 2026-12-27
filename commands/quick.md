@@ -99,7 +99,7 @@ Apply any changes and re-present until the user confirms. Then continue immediat
 
 **Never make a check pass by weakening it.** Fixing a regression means fixing the code, not the check. Do not loosen a test assertion, raise a threshold, add an exemption, or coerce bad input into something the code silently tolerates, in order to reach green — if a test's own behavior is the actual defect, say so and ask before touching it.
 
-**Scope rule:** Touch only what the change requires. Don't refactor, clean up, add comments to, or improve adjacent code. Every changed line must trace directly to an item on your to-do list. If you notice unrelated issues, log them as `NOTICED — NOT TOUCHING: <file> — <issue>` in your output, then move on. Do not fix them. This also bounds *how much* you build for the task itself — match the complexity the task actually specifies (a plain on/off toggle stays a plain toggle unless the task says otherwise), and don't add speculative handling for a scenario nobody asked to cover yet.
+**Scope rule:** Touch only what the change requires. Don't refactor, clean up, add comments to, or improve adjacent code. Every changed line must trace directly to an item on your to-do list. If you notice unrelated issues, keep each one at once on a separate leftovers list, never as a to-do item: `NOTICED — NOT TOUCHING: <file> — <issue>`, then move on. Show the list when you ask the user to test; Section 5.2 gives each item a place. Do not fix them. This also bounds *how much* you build for the task itself — match the complexity the task actually specifies (a plain on/off toggle stays a plain toggle unless the task says otherwise), and don't add speculative handling for a scenario nobody asked to cover yet.
 
 1. Work through every item on the to-do list in order.
 2. For each item:
@@ -131,6 +131,8 @@ When all implementation work is done and locally verified, explain specifically 
 
 **Independence escalation:** in this single-run flow the reviewer is otherwise the implementer — if your CLI has a way to spawn an independent subagent with its own context (e.g. Claude Code's Agent/Task tool), use it now. Spawn one with a zero-memory prompt covering steps 1-5 below (inspect the diff and tests, check for dead code, check correctness/regression coverage, list findings with severity) for this change, and have it report findings back to you. Give it the request lines from Stop 1 and any added later, with the user's `Tested` and `Answer` replies. In omp, run it as a reviewer agent from the omp-subagents skill (`review-powerhouses`, `review-workhorses` or `review-freebees` — model routes, billing and supervision live there, updated in one place); keep this section's zero-memory prompt and report format, not the skill's diff-review template. Continue at step 6 using those findings. If no subagent capability is available, do steps 1-5 yourself.
 
+<!-- include: subagent-effort -->
+
 1. Run `git diff` and read every changed file — evaluate each across five axes:
    1. **Correctness** — does it do what was approved, handle edge cases, cover error paths?
    <!-- include: review-axes -->
@@ -149,7 +151,8 @@ When all implementation work is done and locally verified, explain specifically 
 
 1. If `kamma/project.md` exists and the change altered something significant about the project, update it. If the file doesn't exist, don't create it.
 2. If `kamma/tech.md` exists and the change altered tools, constraints, or working assumptions, update it. If the file doesn't exist, don't create it.
-3. Announce that the change is complete.
+3. **Leftovers:** take your leftovers list and go back over this whole session: what was noticed, postponed, left untested, or mentioned by the user in passing, and is in no file? Give each item a place: done, dropped with the reason, saved in `kamma/drafts/<YYYYMMDD>_<short name>_leftovers/spec.md` (what is wrong, where, how sure you are), or a GitHub issue if the user asks for one. Show the user the list, or say that you looked and found nothing.
+4. Announce that the change is complete.
 
 There is no thread directory to archive in the quick flow — nothing to copy or delete.
 

@@ -152,13 +152,17 @@ Apply any changes and re-present until the user confirms. Then continue immediat
    - Run the verification specified in the task's `→ verify:` line.
    <!-- include: failed-check -->
    - Change `[~]` to `[x]` only after the item passes verification, or after a failure that predates this work has been recorded as pre-existing.
-   - **Context judgment (same model):** If the session context has grown heavy — many files touched, long tool chains, sense of degradation — write a handoff and suggest starting a fresh session with the same model. Do not interrupt a fast, light session.
+   - **Context judgment (same model):** If the session context has grown heavy — many files touched, long tool chains, sense of degradation — do the leftovers sweep (Section 4.1), write a handoff and suggest starting a fresh session with the same model. Do not interrupt a fast, light session.
 4. At the end of each phase, run the phase's verification task.
 5. Don't defer to any external process document.
 
 ### 4.1 STOP 2: Ask the User to Test
 
 **Smoke gate:** before asking the user to test, run the project's full test suite (or, if none exists, a broad smoke check covering the affected areas) once — not just the per-task `→ verify:` lines. This catches pre-existing or cross-task bugs that no single task's verify line covers. Fix and re-run anything caused by this thread's changes; anything already noted at the BASELINE GATE stays pre-existing and gets reported, not silently fixed or weakened away. Note the command run, the result, and any pre-existing failures still outstanding.
+
+<!-- include: leftovers-sweep -->
+
+Do the sweep before you ask for testing: the session may close while the user tests.
 
 When all implementation work is done and locally verified, explain specifically how to test — what commands to run, what to click, what to observe, what the expected outcome is. Name the request lines only the user can try (their device or account), and any not fully done, for them to accept; only a reply that names a line counts for it. Write that reply under the line in `spec.md`: `Tested (user, <date>): "…"` when it works, or `Answer (user, <date>): "…"` when they accept a gap. Then ask:
 
@@ -174,6 +178,8 @@ When all implementation work is done and locally verified, explain specifically 
 **CRITICAL: Actually perform the review before writing the file. Don't write `review.md` first and call it done.**
 
 **Independence escalation:** in this single-run flow the reviewer is *always* the implementer — if your CLI has a way to spawn an independent subagent with its own context (e.g. Claude Code's Agent/Task tool), use it now even more than in standalone `/kamma:3-review`. Spawn one with a zero-memory prompt covering steps 1-6 below (re-read spec/plan, inspect the diff and tests, check for dead code, report spec/plan/regression coverage, list findings with severity) for this thread, and have it report findings back to you instead of writing `review.md`. In omp, run it as a reviewer agent from the omp-subagents skill (`review-powerhouses`, `review-workhorses` or `review-freebees` — model routes, billing and supervision live there, updated in one place); keep this section's zero-memory prompt and report format, not the skill's diff-review template. Continue at step 7 using those findings. If no subagent capability is available, do steps 1-6 yourself.
+
+<!-- include: subagent-effort -->
 
 1. Re-read `spec.md` and `plan.md`, plus `handoff.md` if it exists. Cold orientation: from these files alone, state the objective, what changed, and what is unverified; if you cannot, record it as a `minor` finding against the file that failed you.
 2. Run `git diff` and read every changed file relevant to the thread — evaluate each across five axes:
@@ -232,6 +238,8 @@ When all implementation work is done and locally verified, explain specifically 
 ### 5.2 Finalize
 
 **COMPLETION GATE — once review passes, finalize runs to the end.** Sections 5.2 through 5.4 are all mandatory, not a menu: stopping after the project-docs update and skipping the archive, GitHub, or reflect/lessons steps is an *incomplete* finalize. Ticking the `plan.md` "Finalize" checkbox — or writing a summary that calls the thread done — is **not** executing these steps; finish 5.2 through 5.4 first. If a step doesn't apply (e.g. no GitHub issue is referenced), say so explicitly rather than skipping it silently.
+
+<!-- include: leftovers-gate -->
 
 1. If `kamma/project.md` exists and the thread changed something significant about the project, update it. If the file doesn't exist, don't create it.
 2. If `kamma/tech.md` exists and the thread changed tools, constraints, or working assumptions, update it. If the file doesn't exist, don't create it.
