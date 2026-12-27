@@ -10,7 +10,7 @@ agents, not app code. A patch to the symptom you hit can silently contradict the
 workflow described elsewhere. Please confirm:
 
 - [ ] I (or my agent) read `skills/kamma/SKILL.md` and the relevant file(s) in
-      `commands/` end to end, not just the section that looked related.
+      `commands/` and the `commands/_shared/` files they include, end to end, not just the section that looked related.
 - [ ] I checked whether this is a symptom of a mistake made *elsewhere* (a step
       skipped, a path used that the docs never specify) rather than a gap in the
       file that seems to be misbehaving.

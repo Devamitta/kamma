@@ -13,6 +13,8 @@ from pathlib import Path
 from rich import print
 from rich.markup import escape
 
+from includes import expand_includes
+
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMANDS_DIR = ROOT / "commands"
@@ -28,6 +30,7 @@ class Command:
     description: str
     body: str
     source: Path
+    text: str = ""
 
 
 @dataclass(frozen=True)
@@ -86,7 +89,9 @@ def antigravity_roots() -> list[Path]:
 def read_commands() -> list[Command]:
     commands: list[Command] = []
     for path in sorted(COMMANDS_DIR.glob("*.md")):
-        text = path.read_text(encoding="utf-8")
+        text = expand_includes(
+            path.read_text(encoding="utf-8"), COMMANDS_DIR / "_shared"
+        )
         description, body = split_frontmatter(text, path)
         commands.append(
             Command(
@@ -94,6 +99,7 @@ def read_commands() -> list[Command]:
                 description=description,
                 body=body.rstrip() + "\n",
                 source=path,
+                text=text,
             )
         )
     return commands
@@ -369,9 +375,9 @@ def sync_claude(root: Path, commands: list[Command]) -> None:
     ensure_dir(target)
     for command in commands:
         if command.base == "kamma":
-            shutil.copy2(command.source, root / "commands" / "kamma.md")
+            write_text(root / "commands" / "kamma.md", command.text)
         else:
-            shutil.copy2(command.source, target / f"{command.base}.md")
+            write_text(target / f"{command.base}.md", command.text)
     remove_competing_skill(root / "skills" / "kamma")
     install_rules_skill(root / "skills")
     copy_tree_contents(TEMPLATES_DIR, root / "templates" / "kamma")
@@ -434,9 +440,9 @@ def sync_opencode(root: Path, commands: list[Command]) -> None:
     remove_stale([command_target / "status.md"])
     for command in commands:
         if command.base == "kamma":
-            shutil.copy2(command.source, command_target / "kamma.md")
+            write_text(command_target / "kamma.md", command.text)
         else:
-            shutil.copy2(command.source, command_target / f"kamma-{command.base}.md")
+            write_text(command_target / f"kamma-{command.base}.md", command.text)
     install_rules_skill(root / "skills")
     copy_tree_contents(TEMPLATES_DIR, root / "templates" / "kamma")
 

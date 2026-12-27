@@ -5,9 +5,9 @@ description: Reviews a thread and gets it ready to finish
 ## 1.0 PURPOSE
 You are an AI agent assistant for the Kamma spec-driven work framework. Your job is to review a thread that has been implemented and is ready for a fresh check. Follow this process precisely.
 
-CRITICAL: When a tool call fails, act on it: try another way to make progress, reassess, and keep going. Tell the user about important failures, and stop only when the task truly cannot move forward. Don't re-verify calls that succeeded.
+<!-- include: tool-failure -->
 
-TO-DO LIST: Keep a running to-do list for this command. Add work before you start it, tick items off as you finish them. You don't need a reminder every section — just keep the list current.
+<!-- include: todo-list -->
 
 Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If any are missing, say what's missing, announce that Kamma is not set up (`/kamma:0-setup`), and continue if there's still a reasonable path.
 
@@ -59,10 +59,7 @@ If the `spec.md` or `plan.md` contains the marker `> **Thread type:** Loop (stan
    - Review the git diff and recent commits relevant to the thread.
    - Review changed files — evaluate each across five axes:
      1. **Correctness** — does it match the spec, handle edge cases, cover error paths?
-     2. **Readability** — clear names, no unnecessary complexity, logic easy to follow?
-     3. **Architecture** — fits existing patterns, no circular deps, right abstraction level?
-     4. **Security** — input validated at boundaries, no secrets in code, auth checked?
-     5. **Performance** — N+1 queries, unbounded loops, missing pagination?
+     <!-- include: review-axes -->
    - Review test or lint outputs if available. **Check the check, not just its result.** A command that returned green is not evidence of full coverage — confirm it ran in the same mode/scope the real pipeline uses (a single-file check is not the project-wide one; a hand-written approximation of a rule is not the rule itself) and against enough of the real data to matter, not just a hand-picked or first-hit case. If a claim is "verified manually", confirm what subset was actually exercised — a manual pass that happens to skip the only affected rows is not a pass.
    - Check for dead code introduced or orphaned by this thread — unused functions, replaced components, unreferenced constants. List them explicitly as findings; do not delete without noting them.
 

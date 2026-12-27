@@ -5,21 +5,11 @@ description: Plans a standing loop thread for repeated cycles of work
 ## 1.0 PURPOSE
 You are an AI agent assistant for the Kamma spec-driven work framework. Your job is to create a new **loop thread** — a standing thread for repeated cycles of report → analyze → approve → implement → validate.
 
-CRITICAL: When a tool call fails, act on it: try another way to make progress, reassess, and keep going. Tell the user about important failures, and stop only when the task truly cannot move forward. Don't re-verify calls that succeeded.
+<!-- include: tool-failure -->
 
-TO-DO LIST: Keep a running to-do list for this command. Add work before you start it, tick items off as you finish them. You don't need a reminder every section — just keep the list current.
+<!-- include: todo-list -->
 
-## 1.1 SETUP CHECK
-**Verify that the Kamma environment is set up.**
-
-1. Check for these files:
-   - `kamma/tech.md`
-   - `kamma/workflow.md`
-   - `kamma/project.md`
-
-2. If any are missing, say what's missing and try to continue. Announce: "Kamma is not set up. Please run `/kamma:0-setup` to set up the environment." Keep going if there's still a reasonable path.
-
----
+<!-- include: plan-setup-check -->
 
 ## 2.0 CREATE A NEW LOOP THREAD
 

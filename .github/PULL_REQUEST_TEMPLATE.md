@@ -1,6 +1,6 @@
 **Before opening this PR** — this repo *is* the framework: `commands/` are prompts read by AI agents, not app code. A quick patch to one symptom can silently contradict the workflow described elsewhere. Please confirm:
 
-- [ ] I (or my agent) read `skills/kamma/SKILL.md` and the relevant file(s) in `commands/` end to end, not just the section that looked related.
+- [ ] I (or my agent) read `skills/kamma/SKILL.md` and the relevant file(s) in `commands/`, with the `commands/_shared/` files they include, end to end, not just the section that looked related.
 - [ ] I checked whether this is a symptom of a mistake made *elsewhere* (a step skipped, a path used that the docs never specify) rather than a gap in the file being patched.
 - [ ] I considered at least one alternative fix and say below why this one was chosen over it.
 - [ ] There is an open issue describing the problem this PR fixes (link it below), unless this is a trivial typo/formatting fix.

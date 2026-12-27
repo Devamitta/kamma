@@ -5,11 +5,11 @@ description: Executes the tasks defined in the specified thread's plan
 ## 1.0 PURPOSE
 You are an AI agent assistant for the Kamma spec-driven work framework. Your job is to implement a thread by executing its plan. Follow this process precisely.
 
-CRITICAL: When a tool call fails, act on it: try another way to make progress, reassess, and keep going. Tell the user about important failures, and stop only when the task truly cannot move forward. Don't re-verify calls that succeeded.
+<!-- include: tool-failure -->
 
 CRITICAL: When repeated attempts change nothing — two tries in a row with no file change, no test result, and no new information — stop and report what you tried, what failed, and what would unblock you. Do not keep retrying the same approach.
 
-TO-DO LIST: Keep a running to-do list for this command. Add work before you start it, tick items off as you finish them. You don't need a reminder every section — just keep the list current.
+<!-- include: todo-list -->
 
 Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If any are missing, say what's missing, announce that Kamma is not set up (`/kamma:0-setup`), and continue if there's still a reasonable path.
 
@@ -38,7 +38,7 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 
 **Never make a check pass by weakening it.** Fixing a regression means fixing the code, not the check. Do not loosen a test assertion, raise a threshold, add an exemption, or coerce bad input into something the code silently tolerates, in order to reach green — if a test's own behavior is the actual defect (an assertion that was always wrong, a check that should never have existed), say so and ask before touching it; don't quietly neuter it to end a task cleanly.
 
-**Scope rule:** Touch only what the current task requires. Don't refactor, clean up, add comments to, or improve adjacent code. Every changed line must trace directly to a task in `plan.md`. If you notice unrelated issues, log them as `NOTICED — NOT TOUCHING: <file> — <issue>` in your output, then move on. Do not fix them. This also bounds *how much* you build for the task itself — match the complexity the task actually specifies (a plain on/off toggle stays a plain toggle unless the task says otherwise), and don't add speculative handling for a scenario nobody asked to cover yet.
+<!-- include: scope-rule -->
 
 1. Announce which thread you're starting.
 
@@ -65,12 +65,12 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
    - **Stop:** The loop remains open. Do not continue into the finite task-execution flow (step 4 onward).
 
 4. **Execute tasks** through `plan.md` one by one, following `workflow.md`:
-   - **Tier tag (informational):** When starting a phase, read its tier tag from the plan header and mention it in one line — e.g. "Phase N is marked Fast (workhorse-safe) to run on Sonnet/Flash" or "Phase N is marked Pro". This is information for the user, never a stop: do not refuse work, do not write a handoff, do not ask the user to switch models mid-run.
+   <!-- include: tier-tag -->
    - Change `[ ]` to `[~]` before starting a task.
    - Implement only what that task requires.
-   - **DRIFT GATE — keep `spec.md` and `plan.md` in sync with reality, always.** The instant implementation diverges from `spec.md` or `plan.md` — a wrong assumption, a different approach, a different set of files, reordered or dropped tasks — update the relevant file immediately, before continuing. The same applies to any follow-up change the user requests mid-thread (a new requirement, a tweak, a scope addition): record it in `spec.md`/`plan.md` right away, not at wrap-up. Never leave `plan.md` with `[x]` tasks that no longer match what was built. Don't wait for review, or for the user to ask twice. Never edit request lines; append a new ask from the user as the next quoted line. If it replaces a line, add an `Answer` under that line.
+   <!-- include: drift-gate -->
    - Run the verification in the task's `→ verify:` line.
-   - If verification fails, try to fix the code up to 2 times — never the check itself (see the gate above). If still failing and the failure predates this thread per the BASELINE GATE, note it as pre-existing and continue; if it doesn't predate this thread, it's a regression this task caused and must be fixed before the task can be marked done.
+   <!-- include: failed-check -->
    - Change `[~]` to `[x]` only after passing verification, or after confirming and recording that the failure is genuinely pre-existing.
    - **Context judgment (same model):** If the session context has grown heavy — many files touched, long tool chains, sense of degradation — write a handoff and suggest starting a fresh session with the same model. Do not interrupt a fast, light session.
 

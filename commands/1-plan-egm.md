@@ -13,21 +13,11 @@ This is the meticulous variant of `/kamma:1-plan`. It produces the same `spec.md
 
 The owner (user) resolves escalated findings and architecture forks through question rounds — but does not line-review documents. Specs and plans land as files with a TL;DR, not as chat dumps awaiting approval.
 
-CRITICAL: When a tool call fails, act on it: try another way to make progress, reassess, and keep going. Tell the user about important failures, and stop only when the task truly cannot move forward. Don't re-verify calls that succeeded.
+<!-- include: tool-failure -->
 
-TO-DO LIST: Keep a running to-do list for this command. Add work before you start it, tick items off as you finish them. You don't need a reminder every section — just keep the list current.
+<!-- include: todo-list -->
 
-## 1.1 SETUP CHECK
-**Verify that the Kamma environment is set up.**
-
-1. Check for these files:
-   - `kamma/tech.md`
-   - `kamma/workflow.md`
-   - `kamma/project.md`
-
-2. If any are missing, say what's missing and try to continue. Announce: "Kamma is not set up. Please run `/kamma:0-setup` to set up the environment." Keep going if there's still a reasonable path.
-
----
+<!-- include: plan-setup-check -->
 
 ## 1.2 THE ELEPHANT-GOLDFISH MODEL (EGM)
 
@@ -145,11 +135,11 @@ The plan's `## Model Strategy` table (section 2.6) is always generated — say s
 
 **Model note (planning):** Planning is best done on the strongest reasoning model available — Claude Code: **Opus**; Antigravity: **Gemini Pro**; Codex: the top reasoning model; otherwise your strongest model. State this as one line to the user at the start of planning. If the owner has no access to the strong variant or doesn't switch, proceed on whatever model is running — never block, never refuse, never ask via the question tool.
 
-1. **VERIFY GATE — establish facts before assumptions.** Any concrete claim the spec will rely on (a count, a data format, a file's actual content, which code layer something lives in, which control consumes a value) must come from reading the real source — code, data, or a quick check — not from memory, a name match, or how the request framed it. If the spec depends on "every place X happens," run an exhaustive sweep (grep the literal string/pattern, not just the obvious call form, and include hidden paths) before writing the affected-files list — a partial sweep produces a spec that looks complete and isn't. State in the spec which facts were verified this way and which remain assumptions. For a rename or move, the sweep covers every referrer in the repo; consumers outside it (other repos, configs, CI, scheduled jobs, agent configs) cannot be grepped, so ask in the next question round, and update every referrer in the same change.
+<!-- include: verify-gate -->
 
 2. **Surface assumptions before drafting.** Use `project.md`, `tech.md`, and the codebase to infer as much as you can. Then identify your key assumptions — about scope, tech stack, affected files, and approach. Ask **at most one batched round of open-ended questions** (section 2.0.1), and only for assumptions that are uncertain *and* would change the spec significantly if wrong. If everything material can be confidently inferred, ask nothing and proceed — the Goldfish attack in section 2.3 is the backstop that catches what inference missed.
 
-3. **MINIMAL-FIRST GATE.** Draft the smallest change that satisfies the request — no extra helpers, refactors, generalization, or "while we're at it" machinery beyond what was asked. If a simpler approach exists, or the request as stated would add complexity beyond the stated need, say so before writing the spec and propose the minimal version instead. Defer extras to a follow-up unless the user asks for them now. If the request would conflict with existing architecture, raise that too. Climb the laziness ladder and stop at the first rung that meets the need: (1) does it need to exist at all? — if not, drop it; (2) does the standard library or a language built-in do it? — use it; (3) is there a native platform feature? — use it; (4) is there an already-installed dependency? — reuse it; (5) can it be one line? — keep it one line; (6) only then write the minimum that works. Never trade away correctness, error handling, validation, or security to reach a lower rung.
+<!-- include: minimal-first -->
 
 4. **State the anchored hypothesis.** Write 2–3 sentences in chat: the problem, the approach, the scope. This is what Gate 1 attacks. It must exist before any Goldfish is spawned. If the description never produced one, go back to section 2.1.
 
@@ -213,31 +203,7 @@ The artifact EGM exists to attack is the design document itself; this gate is it
 
 ### 2.6 Write `plan.md`
 
-1. Announce: "Now I'll create `plan.md` based on the spec."
-
-2. Before writing tasks, identify the dependency order: what must exist before what else can be built. Let this order determine the phase sequence.
-
-3. Read the confirmed spec and `kamma/workflow.md`. Generate `plan.md` with Phases → Tasks → Sub-tasks using `[ ]` markers.
-
-   Slice tasks vertically — each task should deliver a testable piece of working functionality end-to-end, not a horizontal layer (all DB, then all API, then all UI).
-
-   Include an **Architecture Decisions** section near the top (after any GitHub issue reference) listing key choices made during planning and their rationale — which pattern to follow, where to place new code, what was deliberately not abstracted, and why.
-
-   Assume a different agent with zero context will execute this. Include: exact files to inspect or edit, relevant docs, task ordering, expected outcomes, and constraints to preserve. Don't leave important context implicit.
-
-   **Every task must include a `→ verify:` line** with the specific check — the test to run, the behavior to observe, the expected output. Vague checks don't count.
-
-   Example:
-   ```
-   - [ ] Add input validation to search field
-     → verify: run `flutter test test/search_test.dart`, expect all pass
-   - [ ] Update grammar table to show new column
-     → verify: open entry #123, confirm new column appears with correct data
-   ```
-
-   The plan structure must follow `kamma/workflow.md`. Add an automatic verification task at the end of each phase — no manual user approval gates mid-plan.
-
-   If tied to a GitHub issue, include the same reference near the top.
+<!-- include: plan-writing -->
 
 4. **Runbook threads.** If a human, or another agent on another machine, runs the tasks, then every task names WHO runs it, gives the exact commands, and has a CHECK and an EXPECT line. Run long commands in the background with a pid file and a wait check. Put an executor-rules section at the top, and make it allow every command the tasks use.
 

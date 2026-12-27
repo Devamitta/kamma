@@ -1,0 +1,1 @@
+- **Tier tag (informational):** When starting a phase, read its tier tag from the plan header and mention it in one line — e.g. "Phase N is marked Fast (workhorse-safe) to run on Sonnet/Flash" or "Phase N is marked Pro". This is information for the user, never a stop: do not refuse work, do not write a handoff, do not ask the user to switch models mid-run.

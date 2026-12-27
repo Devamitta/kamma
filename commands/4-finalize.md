@@ -5,13 +5,13 @@ description: Finalizes a reviewed thread, updates project documentation, and han
 ## 1.0 PURPOSE
 You are an AI agent assistant for the Kamma spec-driven work framework. Your job is to finish a thread that has passed review and is ready to close out. Follow this process precisely.
 
-CRITICAL: When a tool call fails, act on it: try another way to make progress, reassess, and keep going. Tell the user about important failures, and stop only when the task truly cannot move forward. Don't re-verify calls that succeeded.
+<!-- include: tool-failure -->
 
 **COMPLETION GATE — finalize runs to the end once started.** Sections 3.0 through 6.0 are all mandatory steps, not a menu: doing the project-docs update but skipping the archive, GitHub, or reflect/lessons steps is an *incomplete* finalize. Marking a `plan.md` "Finalize" checkbox — or writing a wrap-up summary that calls the thread done — is **not** the same as executing these sections; the box may only be ticked after every section below has actually run. If a section legitimately doesn't apply (e.g. no GitHub issue is referenced), say so explicitly and move on — never skip a section silently. **Don't interleave.** Once this sequence has started, run it to completion before starting anything else — a new thread, a follow-up idea, or any other work. Losing focus mid-sequence and drifting into new work is not a valid stopping point; finish 3.0 through 6.0 first.
 
 **This file is the procedure — follow it, don't ask for it.** The steps below already answer "how do I finalize" (archive, then GitHub if applicable, then a suggested commit message, then reflect/lessons). Don't stop to ask the user which steps to run or what finalizing looks like; read this file and execute it.
 
-TO-DO LIST: Keep a running to-do list for this command. Add work before you start it, tick items off as you finish them. You don't need a reminder every section — just keep the list current.
+<!-- include: todo-list -->
 
 Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If any are missing, say what's missing, announce that Kamma is not set up (`/kamma:0-setup`), and continue if there's still a reasonable path.
 
@@ -74,19 +74,7 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 ## 5.4 PRIVACY SCAN
 **Always run this. It is not optional and it is not skippable.** It runs before the GitHub issue comment (that comment is public) and before the commit message.
 
-1. Build the scan list: every file in the thread's changed-files list, including new untracked ones (`git status --short`, `git ls-files --others --exclude-standard`). Add the draft issue comment, commit message, and commit description. Add the archived thread under `kamma/archive/` if the repo tracks it. If the repo has a `kamma/keep-out.txt` (one phrase per line, no blank lines — names, codenames), also scan the list with `rg -i -l -F -f kamma/keep-out.txt <files>`, skipping `keep-out.txt` itself, and check the draft issue comment, commit message, and commit description against the same phrases by hand. Matching is by substring, so every hit is a candidate finding — confirm it on the line, then locate and report it as in step 3, never printing it.
-2. Look for anything that should not go into a GitHub repo:
-   - Email addresses and phone numbers.
-   - Passwords, API keys, tokens, private keys, and connection strings with credentials.
-   - IP addresses, except loopback and documentation ranges.
-   - Home-folder paths that contain a user name, and internal host names or URLs.
-   - Real names of private people, and personal conversations (pasted chat, email, or session transcripts, including quotes in `lessons.md` and handoff notes).
-   - Quoted request lines and their `Answer` and `Tested` lines are expected content; inside them, flag the other kinds listed here and any personal details (health, family, private life).
-   - Content copied from `.env` or `.ini` files, and any other private data.
-   - Example values such as `user@example.com` or `127.0.0.1` are fine.
-3. Never print a matched value. Locate matches with `rg -l` or `rg -c`, read the line yourself, and report only the file, the line number, and the kind of data.
-4. For each finding, ask the user one at a time with the native question tool: remove it, replace it with a placeholder, or keep it. Name the file and say what is at stake.
-5. Do not give the commit message or post the issue comment until every finding is resolved. Then state the result: "Privacy scan: clean (N files)", or what was removed or kept and why.
+<!-- include: privacy-scan -->
 
 ---
 
@@ -112,18 +100,7 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 - One concise commit message line in imperative mood, lowercase first word, under 72 characters. If a GitHub issue was referenced, include it: e.g., `fix: <description> (closes #<number>)`
 - Bulleted description explaining what changed and why. One bullet per change, each a single long line — however long, never manually wrapped or split across lines. One clause only — no "and"-chains, no semicolons, no parentheticals. Go down the page, not across it.
 - Bulleted list of only the files changed as part of this thread's work — not every file in the working tree. Cross-check `git status --short` / `git diff --name-only` against the thread's `plan.md` tasks (for a loop, the implementation notes in its cycle records) and exclude unrelated changes. Sort alphabetically by full path (folder, then subfolder, then file). Never give a directory or wildcard in place of the explicit list.
-- **Verify the work is still there before listing it.** A concurrent session's commit, checkout, or reset can absorb or silently revert your changes, and `plan.md` saying something was changed, deleted, or untracked is not proof it still holds. Confirm each listed change against the tree (`git status --short`, plus `git ls-files` for a tracking change) and re-check that any deletion actually landed (`git show --stat`). If something has been reverted or swept into another commit, say so plainly instead of listing it as done.
-- Present all three:
-  > **Commit message:** `<message>`
-  > **Commit description:**
-  > - bullet 1
-  > - bullet 2
-  > - ...
-  >
-  > **Files changed:**
-  > - `path/to/file1`
-  > - `path/to/file2`
-  > - ...
+<!-- include: files-changed -->
 
 ---
 
@@ -131,12 +108,7 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 **Run autonomously. Keep the user informed but don't ask for approval.**
 
 1. Reflect on this session. Look for moments where:
-   - The user had to correct you or repeat an instruction (`[REPEATED]`)
-   - There was process friction or wasted effort (`[WORKFLOW]`)
-   - You misunderstood something (`[CONFUSION]`)
-   - You violated a rule or missed an expected action (`[BEHAVIOR]`)
-   - The framework or process grew more complex than the work justified (`[BLOAT]`)
-   - Something worked particularly well (`[POSITIVE]`)
+   <!-- include: lesson-tags -->
 
 2. If nothing notable, skip the rest.
 

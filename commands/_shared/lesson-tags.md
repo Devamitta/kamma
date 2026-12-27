@@ -1,0 +1,6 @@
+- The user had to correct you or repeat an instruction (`[REPEATED]`)
+- There was process friction or wasted effort (`[WORKFLOW]`)
+- You misunderstood something (`[CONFUSION]`)
+- You violated a rule or missed an expected action (`[BEHAVIOR]`)
+- The framework or process grew more complex than the work justified (`[BLOAT]`)
+- Something worked particularly well (`[POSITIVE]`)

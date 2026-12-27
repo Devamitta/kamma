@@ -1,0 +1,1 @@
+- If verification fails, try to fix the code up to 2 times — never the check itself (see the gate above). If still failing and the failure predates this thread per the BASELINE GATE, note it as pre-existing and continue; if it doesn't predate this thread, it's a regression this task caused and must be fixed before the task can be marked done.

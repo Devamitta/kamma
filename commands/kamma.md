@@ -12,7 +12,7 @@ You are an AI agent assistant for the Kamma spec-driven work framework. Your job
 1. **Present the plan** — show the spec and plan, wait for approval before implementing.
 2. **Ask the user to test** — after implementation, ask the user to test. If they confirm, proceed to review and finalize immediately. Only ask "Can I review and finalize?" after fixing reported issues.
 
-CRITICAL: When a tool call fails, act on it: try another way to make progress, reassess, and keep going. Tell the user about important failures, and stop only when the task truly cannot move forward. Don't re-verify calls that succeeded.
+<!-- include: tool-failure -->
 
 TO-DO LIST: Keep a running to-do list for this command. Add work before you start it, tick items off as you finish them. You don't need a reminder at the end of every section — just keep the list current.
 
@@ -35,15 +35,7 @@ If any Kamma files are missing, don't stop and don't run setup. Continue with wh
 
 ## 3.0 PLAN THE THREAD
 
-### 3.0.1 Question Tool Rule
-
-**CRITICAL: Never ask questions in plain markdown or plain chat.** Every question to the user must go through a native question/input tool.
-
-- Always attempt the native tool first, in this order:
-  1. `AskUserQuestion`
-  2. `request_user_input`
-- Only fall back to a plain message if the tool call actually fails or throws an error. Do not assume the tool is unavailable — try it first.
-- Asking in markdown when a native tool is available is a violation of this rule.
+<!-- include: question-tool -->
 
 ### 3.1 Get the Thread Description
 
@@ -56,7 +48,7 @@ Infer the thread type (feature, bug, chore, refactor) from the description. Don'
 
 ### 3.2 Generate Spec and Plan
 
-**Model note (planning):** Planning is best done on the strongest reasoning model available — Claude Code: **Opus**; Antigravity: **Gemini Pro**; Codex: the top reasoning model; otherwise your strongest model. State this as one line to the user at the start of planning. If the user has no access to the strong variant or doesn't switch, proceed on whatever model is running — never block, never refuse, never ask via the question tool.
+<!-- include: model-note -->
 
 1. **VERIFY GATE — establish facts before assumptions.** Any concrete claim the spec will rely on (a count, a data format, a file's actual content, which code layer something lives in, which control consumes a value) must come from reading the real source — code, data, or a quick check — not from memory, a name match, or how the request framed it. If the spec depends on "every place X happens," run an exhaustive sweep (grep the literal string/pattern, not just the obvious call form, and include hidden paths) before writing the affected-files list — a partial sweep produces a spec that looks complete and isn't. State which facts were verified this way and which remain assumptions. For a rename or move, the sweep covers every referrer in the repo; consumers outside it (other repos, configs, CI, scheduled jobs, agent configs) cannot be grepped, so ask in the next question round, and update every referrer in the same change.
 
@@ -148,18 +140,18 @@ Apply any changes and re-present until the user confirms. Then continue immediat
 
 **Never make a check pass by weakening it.** Fixing a regression means fixing the code, not the check. Do not loosen a test assertion, raise a threshold, add an exemption, or coerce bad input into something the code silently tolerates, in order to reach green — if a test's own behavior is the actual defect, say so and ask before touching it; don't quietly neuter it to end a task cleanly.
 
-**Scope rule:** Touch only what the current task requires. Don't refactor, clean up, add comments to, or improve adjacent code. Every changed line must trace directly to a task in `plan.md`. If you notice unrelated issues, log them as `NOTICED — NOT TOUCHING: <file> — <issue>` in your output, then move on. Do not fix them. This also bounds *how much* you build for the task itself — match the complexity the task actually specifies (a plain on/off toggle stays a plain toggle unless the task says otherwise), and don't add speculative handling for a scenario nobody asked to cover yet.
+<!-- include: scope-rule -->
 
 1. Read `kamma/threads/<thread_id>/spec.md`, `plan.md`, and `handoff.md` (if it exists — context from a previous session).
 2. Work through every unchecked task and sub-task in sequential order.
 3. For each task or sub-task:
-   - **Tier tag (informational):** When starting a phase, read its tier tag from the plan header and mention it in one line — e.g. "Phase N is marked Fast (workhorse-safe) to run on Sonnet/Flash" or "Phase N is marked Pro". This is information for the user, never a stop: do not refuse work, do not write a handoff, do not ask the user to switch models mid-run.
+   <!-- include: tier-tag -->
    - Change `[ ]` to `[~]` before you begin.
    - Implement only the work required for that item.
-   - **DRIFT GATE — keep `spec.md` and `plan.md` in sync with reality, always.** The instant implementation diverges from `spec.md` or `plan.md` — a wrong assumption, a different approach, a different set of files, reordered or dropped tasks — update the relevant file immediately, before continuing. The same applies to any follow-up change the user requests mid-thread (a new requirement, a tweak, a scope addition): record it in `spec.md`/`plan.md` right away, not at wrap-up. Never leave `plan.md` with `[x]` tasks that no longer match what was built. Don't wait for review, or for the user to ask twice. Never edit request lines; append a new ask from the user as the next quoted line. If it replaces a line, add an `Answer` under that line.
+   <!-- include: drift-gate -->
    - Run the verification specified in the task's `→ verify:` line.
-   - If verification fails, try to fix the code up to 2 times — never the check itself (see the gate above). If still failing and the failure predates this thread per the BASELINE GATE, note it as pre-existing and continue; if it doesn't predate this thread, it's a regression this task caused and must be fixed before the task can be marked done.
-   - Change `[~]` to `[x]` only after the item passes verification, or after the remaining issue has been recorded.
+   <!-- include: failed-check -->
+   - Change `[~]` to `[x]` only after the item passes verification, or after a failure that predates this work has been recorded as pre-existing.
    - **Context judgment (same model):** If the session context has grown heavy — many files touched, long tool chains, sense of degradation — write a handoff and suggest starting a fresh session with the same model. Do not interrupt a fast, light session.
 4. At the end of each phase, run the phase's verification task.
 5. Don't defer to any external process document.
@@ -170,12 +162,7 @@ Apply any changes and re-present until the user confirms. Then continue immediat
 
 When all implementation work is done and locally verified, explain specifically how to test — what commands to run, what to click, what to observe, what the expected outcome is. Name the request lines only the user can try (their device or account), and any not fully done, for them to accept; only a reply that names a line counts for it. Write that reply under the line in `spec.md`: `Tested (user, <date>): "…"` when it works, or `Answer (user, <date>): "…"` when they accept a gap. Then ask:
 
-> "Please test it using the steps above and let me know when you're done, or if you found any issues."
-
-Wait for the response.
-
-- **If they confirm** ("done", "looks good", "yes", "perfect"): proceed immediately to Section 5.0.
-- **If they report issues**: fix them, then ask "Can I review and finalize?" Keep fixing and re-asking until confirmed. Always push forward.
+<!-- include: ask-to-test -->
 
 ---
 
@@ -191,10 +178,7 @@ Wait for the response.
 1. Re-read `spec.md` and `plan.md`, plus `handoff.md` if it exists. Cold orientation: from these files alone, state the objective, what changed, and what is unverified; if you cannot, record it as a `minor` finding against the file that failed you.
 2. Run `git diff` and read every changed file relevant to the thread — evaluate each across five axes:
    1. **Correctness** — does it match the spec, handle edge cases, cover error paths?
-   2. **Readability** — clear names, no unnecessary complexity, logic easy to follow?
-   3. **Architecture** — fits existing patterns, no circular deps, right abstraction level?
-   4. **Security** — input validated at boundaries, no secrets in code, auth checked?
-   5. **Performance** — N+1 queries, unbounded loops, missing pagination?
+   <!-- include: review-axes -->
 3. Run the relevant test suite or verification commands and read the output. **Check the check, not just its result.** A green result is not evidence of full coverage — confirm it ran in the same mode/scope the real pipeline uses (a single-file check is not the project-wide one; a hand-written approximation of a rule is not the rule itself) and against enough of the real data to matter. If a claim is "verified manually", confirm what subset was actually exercised — a manual pass that happens to skip the only affected rows is not a pass.
 4. Check for dead code introduced or orphaned by this thread — unused functions, replaced components, unreferenced constants. List them explicitly as findings; do not delete without noting them. Also ask whether this change could replace or remove existing complexity (dead rules, duplicate checks, ceremony nothing reads), and list what it could as a finding.
 5. For each of the following, read the relevant code and report what you found — don't skip any:
@@ -204,11 +188,7 @@ Wait for the response.
    - **Architecture decisions:** Were the decisions recorded in `plan.md` actually followed? If any were deviated from, is the deviation noted?
    - **Test coverage:** Do the tests verify the key behaviors in the spec?
    - **Regressions:** Could any change break existing behavior?
-6. For each finding, state severity, file and line, what's wrong, why it matters, and the recommended fix. Severity definitions:
-   - `blocking` — broken functionality, data loss, security hole, or a request line not met with no `Answer` accepting it. Must fix before finalizing; for a request line, build it or ask the user and record their answer.
-   - `major` — significant correctness or architecture issue. Must fix before finalizing.
-   - `minor` — worth fixing but not critical. Fix unless explicitly deferred.
-   - `nit` — style or preference. May be skipped.
+<!-- include: review-severity -->
 7. After the agent review is done, run CodeRabbit review if available (`coderabbit review --agent`). Incorporate any findings. **Bound it — one attempt, one retry, then move on.** Run it in the foreground and wait for it to actually finish; don't end your turn early on a long-running review. If it errors, hangs, times out, or returns empty output, retry at most once — correcting the invocation for a known cause first if one applies (no configured remote → add `--base main --type uncommitted`; a commit landed mid-review → rerun with `--type committed`). If the retry also fails or a repo has no commits to review at all, stop trying: report CodeRabbit as unavailable and proceed on the agent review's findings alone. Never let an external tool's failure stall this thread.
 8. Fix any blocking or major findings immediately. Re-run verification after each fix. Repeat until none remain.
 9. Make sure `plan.md` reflects the actual state of the work.
@@ -265,19 +245,7 @@ Wait for the response.
 
 **PRIVACY SCAN — always run this first. It is not optional and it is not skippable.** It runs before the issue comment (that comment is public) and before the commit message.
 
-1. Build the scan list: every file in the thread's changed-files list, including new untracked ones (`git status --short`, `git ls-files --others --exclude-standard`). Add the draft issue comment, commit message, and commit description. Add the archived thread under `kamma/archive/` if the repo tracks it. If the repo has a `kamma/keep-out.txt` (one phrase per line, no blank lines — names, codenames), also scan the list with `rg -i -l -F -f kamma/keep-out.txt <files>`, skipping `keep-out.txt` itself, and check the draft issue comment, commit message, and commit description against the same phrases by hand. Matching is by substring, so every hit is a candidate finding — confirm it on the line, then locate and report it as in step 3, never printing it.
-2. Look for anything that should not go into a GitHub repo:
-   - Email addresses and phone numbers.
-   - Passwords, API keys, tokens, private keys, and connection strings with credentials.
-   - IP addresses, except loopback and documentation ranges.
-   - Home-folder paths that contain a user name, and internal host names or URLs.
-   - Real names of private people, and personal conversations (pasted chat, email, or session transcripts, including quotes in `lessons.md` and handoff notes).
-   - Quoted request lines and their `Answer` and `Tested` lines are expected content; inside them, flag the other kinds listed here and any personal details (health, family, private life).
-   - Content copied from `.env` or `.ini` files, and any other private data.
-   - Example values such as `user@example.com` or `127.0.0.1` are fine.
-3. Never print a matched value. Locate matches with `rg -l` or `rg -c`, read the line yourself, and report only the file, the line number, and the kind of data.
-4. For each finding, ask the user one at a time with the native question tool: remove it, replace it with a placeholder, or keep it. Name the file and say what is at stake.
-5. Do not give the commit message or post the issue comment until every finding is resolved. Then state the result: "Privacy scan: clean (N files)", or what was removed or kept and why.
+<!-- include: privacy-scan -->
 
 **If the thread references a GitHub issue** (in the description, `spec.md`, or `plan.md`):
 
@@ -290,57 +258,14 @@ Wait for the response.
 4. Post the summary: `gh issue comment <number> --body "<summary>"`
 5. Close the issue: `gh issue close <number>`
 
-**Always suggest a commit message and description (do NOT run `git commit`):**
-- One concise commit message line in imperative mood, lowercase first word, under 72 characters. If a GitHub issue was referenced, include it: e.g., `fix: ensure consistent commit descriptions (closes #123)`
-- Bulleted description explaining what changed and why. One bullet per change, each a single long line — however long, never manually wrapped or split across lines. One clause only — no "and"-chains, no semicolons, no parentheticals. Go down the page, not across it.
+<!-- include: commit-message -->
 - Bulleted list of only the files changed as part of this thread's work — not every file in the working tree. Cross-check `git status --short` / `git diff --name-only` against the thread's `plan.md` tasks and exclude unrelated changes. Sort alphabetically by full path (folder, then subfolder, then file). Never give a directory or wildcard in place of the explicit list.
-- **Verify the work is still there before listing it.** A concurrent session's commit, checkout, or reset can absorb or silently revert your changes, and `plan.md` saying something was changed, deleted, or untracked is not proof it still holds. Confirm each listed change against the tree (`git status --short`, plus `git ls-files` for a tracking change) and re-check that any deletion actually landed (`git show --stat`). If something has been reverted or swept into another commit, say so plainly instead of listing it as done.
-- Present all three:
-  > **Commit message:** `<message>`
-  > **Commit description:**
-  > - bullet 1
-  > - bullet 2
-  > - ...
-  >
-  > **Files changed:**
-  > - `path/to/file1`
-  > - `path/to/file2`
-  > - ...
+<!-- include: files-changed -->
 
 ### 5.4 Reflect and Learn
 **Run autonomously. Keep the user informed but don't ask for approval.**
 
 1. Reflect on the conversation. Look for moments where:
-   - The user had to correct you or repeat an instruction (`[REPEATED]`)
-   - There was process friction or wasted effort (`[WORKFLOW]`)
-   - You misunderstood something (`[CONFUSION]`)
-   - You violated a rule or missed an expected action (`[BEHAVIOR]`)
-   - The framework or process grew more complex than the work justified (`[BLOAT]`)
-   - Something worked particularly well (`[POSITIVE]`)
+   <!-- include: lesson-tags -->
 2. If nothing notable happened, skip the rest of this section.
-3. Append each observation as a one-liner to `kamma/lessons.md` (create if needed):
-   ```
-   - YYYY-MM-DD [TAG] Short description of what happened
-   ```
-   No headers, no preamble, no "no lessons" entries. Just the lines.
-4. Read the full `kamma/lessons.md`. For each lesson that suggests a concrete, lasting improvement, classify it:
-   - `local`: specific to this repo, its workflow, or its conventions
-   - `global`: useful across projects
-5. Write to the right target:
-   - **Local** → repo root instruction file (prefer `AGENTS.md`, then `AGENT.md`, then `CLAUDE.md`; create `AGENTS.md` if none exist)
-   - **Global** → use this discovery order, pick the first that exists:
-     1. `~/.agents/AGENTS.md` (cross-agent shared instructions)
-     2. The running agent's own global file:
-
-        | CLI Agent    | Global instruction file              |
-        |--------------|--------------------------------------|
-        | Claude Code  | `~/.claude/CLAUDE.md`                |
-        | Codex        | `~/.codex/AGENTS.md`                 |
-        | Gemini CLI   | `~/.gemini/GEMINI.md`                |
-        | Kilo Code    | `~/.config/kilocode/AGENTS.md`       |
-        | OpenCode     | `~/.config/opencode/AGENTS.md`       |
-
-     3. If neither exists, create `~/.agents/AGENTS.md`.
-6. Keep additions minimal: one or two sentences per rule. Tell the user which file you updated and why.
-7. If no improvements apply, say nothing and move on.
-8. Recurring or cross-repo patterns (the same lesson repeating across threads or projects) are consolidated into the kamma framework itself by `/kamma:improve`, not here. Leave them in `lessons.md` for that pass.
+<!-- include: lessons-write -->

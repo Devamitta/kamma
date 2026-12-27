@@ -4,6 +4,8 @@ import re
 import sys
 from pathlib import Path
 
+from includes import expand_includes
+
 repo = Path(sys.argv[1])
 cmds = sorted((repo / "commands").glob("*.md"))
 known = {p.stem for p in cmds} | {"kamma"}
@@ -13,7 +15,11 @@ for s in known:
 
 problems = []
 for p in cmds:
-    text = p.read_text(encoding="utf-8")
+    try:
+        text = expand_includes(p.read_text(encoding="utf-8"), repo / "commands/_shared")
+    except ValueError as error:
+        problems.append((p.name, str(error)))
+        continue
     headings = set(re.findall(r"^#{1,4}\s+(\d+\.\d+)\b", text, re.M))
     # references like "Section 4.0", "§5.2", "sections 3.0 through 6.0"
     for m in re.finditer(

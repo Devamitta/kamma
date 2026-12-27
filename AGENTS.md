@@ -19,6 +19,7 @@ them into whichever AI CLIs are present (Claude Code, Antigravity, Codex, etc.).
   It copies (never symlinks) and skips missing tools. It also *removes*: each
   target sweeps its own kamma files before writing, so a command deleted from
   `commands/` disappears on the next sync.
+- `scripts/includes.py` — expands the shared-rule markers for sync and the lint.
 - `scripts/prompt_lint.py` — the prompt-consistency lint run by the `prompt-lint` pre-commit hook.
 - `hooks/kamma_gate.py` — the Claude Code enforcement hooks. `sync.py` copies this
   in and merges two entries into Claude Code's `settings.json`. No other tool has
@@ -31,6 +32,11 @@ them into whichever AI CLIs are present (Claude Code, Antigravity, Codex, etc.).
 
 The commands are prompts, not code — edit the markdown in `commands/` directly. After
 editing, propagate to installed tools:
+
+A rule that several prompts share lives once, in `commands/_shared/<name>.md`. A prompt
+holds its place with a line `<!-- include: <name> -->`, and sync and the lint expand it.
+Edit the shared file. A few prompts hold their own shorter wording of a rule, so search
+`commands/` too when you change one.
 
 ```bash
 just sync            # uv run python scripts/sync.py
@@ -62,7 +68,7 @@ command listed in a doc but absent from the code reads as real to everyone after
 
 ## Before opening an issue or PR against this repo
 
-Read `skills/kamma/SKILL.md` and the specific file(s) in `commands/` your bug touches,
+Read `skills/kamma/SKILL.md` and the specific file(s) in `commands/` your bug touches, with the `commands/_shared/` files they include,
 in full, before proposing a fix — a symptom in one command is often caused by a step
 skipped or misdocumented elsewhere, and a patch that only addresses the symptom can
 bake a wrong assumption into the framework permanently. Check whether the root cause

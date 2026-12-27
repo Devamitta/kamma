@@ -14,7 +14,7 @@ You are an AI agent assistant for the Kamma spec-driven work framework. This is 
 1. **Present the approach** — show a brief plain-language summary of what you'll change and how you'll verify it, then wait for approval before implementing.
 2. **Ask the user to test** — after implementation, ask the user to test. If they confirm, proceed to review and finalize immediately. Only ask "Can I review and finalize?" after fixing reported issues.
 
-CRITICAL: When a tool call fails, act on it: try another way to make progress, reassess, and keep going. Tell the user about important failures, and stop only when the task truly cannot move forward. Don't re-verify calls that succeeded.
+<!-- include: tool-failure -->
 
 TO-DO LIST: Keep a running to-do list for this command — there is no `plan.md`, so this list is your only task tracker. Add work before you start it, tick items off as you finish them. Keep it current.
 
@@ -46,15 +46,7 @@ If the hook file isn't there, nothing happens and nothing breaks — no other CL
 ## 3.0 SCOPE THE CHANGE
 **No files are written in this section. Hold the scope in your to-do list and the Stop 1 summary.**
 
-### 3.0.1 Question Tool Rule
-
-**CRITICAL: Never ask questions in plain markdown or plain chat.** Every question to the user must go through a native question/input tool.
-
-- Always attempt the native tool first, in this order:
-  1. `AskUserQuestion`
-  2. `request_user_input`
-- Only fall back to a plain message if the tool call actually fails or throws an error. Do not assume the tool is unavailable — try it first.
-- Asking in markdown when a native tool is available is a violation of this rule.
+<!-- include: question-tool -->
 
 ### 3.1 Get the Change Description
 
@@ -116,7 +108,7 @@ Apply any changes and re-present until the user confirms. Then continue immediat
    - **DRIFT GATE — keep your stated approach in sync with reality.** The instant implementation diverges from what you presented at Stop 1 — a wrong assumption, a different approach, a different set of files, dropped or added work — update your to-do list immediately, and tell the user what changed and why. The same applies to any follow-up change the user requests mid-run: record it on the to-do list right away, not at wrap-up. Don't silently build something different from what was approved. Quote a new ask from the user as the next request line. If it replaces one, note that on the to-do list as its `Answer`.
    - Run the verification specified in the item's `→ verify:` check.
    - If verification fails, try to fix the code up to 2 times — never the check itself (see the gate above). If still failing and the failure predates this change per the BASELINE GATE, note it as pre-existing and continue; if it doesn't predate this change, it's a regression this work caused and must be fixed.
-   - Mark the item done only after it passes verification, or after the remaining issue has been recorded.
+   - Mark the item done only after it passes verification, or after a failure that predates this work has been recorded as pre-existing.
 
 ---
 
@@ -126,12 +118,7 @@ Apply any changes and re-present until the user confirms. Then continue immediat
 
 When all implementation work is done and locally verified, explain specifically how to test — what commands to run, what to click, what to observe, what the expected outcome is. Name the request lines only the user can try (their device or account), and any not fully done, for them to accept; only a reply that names a line counts for it. Write that reply under the line on the to-do list, as `Tested` when it works or `Answer` when they accept a gap. Then ask:
 
-> "Please test it using the steps above and let me know when you're done, or if you found any issues."
-
-Wait for the response.
-
-- **If they confirm** ("done", "looks good", "yes", "perfect"): proceed immediately to Section 5.0.
-- **If they report issues**: fix them, then ask "Can I review and finalize?" Keep fixing and re-asking until confirmed. Always push forward.
+<!-- include: ask-to-test -->
 
 ---
 
@@ -146,19 +133,12 @@ Wait for the response.
 
 1. Run `git diff` and read every changed file — evaluate each across five axes:
    1. **Correctness** — does it do what was approved, handle edge cases, cover error paths?
-   2. **Readability** — clear names, no unnecessary complexity, logic easy to follow?
-   3. **Architecture** — fits existing patterns, no circular deps, right abstraction level?
-   4. **Security** — input validated at boundaries, no secrets in code, auth checked?
-   5. **Performance** — N+1 queries, unbounded loops, missing pagination?
+   <!-- include: review-axes -->
 2. Run the relevant test suite or verification commands and read the output. **Check the check, not just its result.** A green result is not evidence of full coverage — confirm it ran in the same mode/scope the real pipeline uses (a single-file check is not the project-wide one; a hand-written approximation of a rule is not the rule itself) and against enough of the real data to matter. If a claim is "verified manually", confirm what subset was actually exercised.
 3. Check for dead code introduced or orphaned by this change — unused functions, replaced components, unreferenced constants. List them explicitly as findings; do not delete without noting them. Also ask whether this change could replace or remove existing complexity (dead rules, duplicate checks, ceremony nothing reads), and list what it could as a finding.
 4. Mark each request line from Stop 1 or added later met (tried and fully seen, or confirmed by the user), partly met (only read, or awaiting the user's device) or not met (missing, broken, narrowed or done only in part), and confirm nothing outside the agreed scope was modified.
 5. Consider regressions: could any change break existing behavior?
-6. For each finding, state severity, file and line, what's wrong, why it matters, and the recommended fix. Severity definitions:
-   - `blocking` — broken functionality, data loss, security hole, or a request line not met with no `Answer` accepting it. Must fix before finalizing; for a request line, build it or ask the user and record their answer.
-   - `major` — significant correctness or architecture issue. Must fix before finalizing.
-   - `minor` — worth fixing but not critical. Fix unless explicitly deferred.
-   - `nit` — style or preference. May be skipped.
+<!-- include: review-severity -->
 7. After the review is done, run CodeRabbit review if available (`coderabbit review --agent`). Incorporate any findings. **Bound it — one attempt, one retry, then move on.** Run it in the foreground and wait for it to actually finish; don't end your turn early on a long-running review. If it errors, hangs, times out, or returns empty output, retry at most once — correcting the invocation for a known cause first if one applies (no configured remote → add `--base main --type uncommitted`; a commit landed mid-review → rerun with `--type committed`). If the retry also fails or a repo has no commits to review at all, stop trying: report CodeRabbit as unavailable and proceed on the agent review's findings alone. Never let an external tool's failure stall this change.
 8. Fix any blocking or major findings immediately. Re-run verification after each fix. Repeat until none remain.
 9. Report the review outcome to the user concisely: request lines partly or not met first, then files changed, findings (or "No findings"), fixes applied, test evidence with what each check actually covered, what's not verified (state this even when there are no findings), and a verdict (PASSED | BLOCKED).
@@ -197,9 +177,7 @@ There is no thread directory to archive in the quick flow — nothing to copy or
 3. Post the summary: `gh issue comment <number> --body "<summary>"`
 4. Close the issue: `gh issue close <number>`
 
-**Always suggest a commit message and description (do NOT run `git commit`):**
-- One concise commit message line in imperative mood, lowercase first word, under 72 characters. If a GitHub issue was referenced, include it: e.g., `fix: ensure consistent commit descriptions (closes #123)`
-- Bulleted description explaining what changed and why. One bullet per change, each a single long line — however long, never manually wrapped or split across lines. One clause only — no "and"-chains, no semicolons, no parentheticals. Go down the page, not across it.
+<!-- include: commit-message -->
 - Bulleted list of only the files changed as part of this work — not every file in the working tree. Cross-check `git status --short` / `git diff --name-only` against what you actually changed and exclude unrelated changes. Sort alphabetically by full path (folder, then subfolder, then file). Never give a directory or wildcard in place of the explicit list.
 - **Verify the work is still there before listing it.** A concurrent session's commit, checkout, or reset can absorb or silently revert your changes. Confirm each listed change against the tree (`git status --short`, plus `git ls-files` for a tracking change) and re-check that any deletion actually landed (`git show --stat`). If something has been reverted or swept into another commit, say so plainly instead of listing it as done.
 - Present all three:
@@ -218,39 +196,9 @@ There is no thread directory to archive in the quick flow — nothing to copy or
 **Run autonomously. Keep the user informed but don't ask for approval.**
 
 1. Reflect on the conversation. Look for moments where:
-   - The user had to correct you or repeat an instruction (`[REPEATED]`)
-   - There was process friction or wasted effort (`[WORKFLOW]`)
-   - You misunderstood something (`[CONFUSION]`)
-   - You violated a rule or missed an expected action (`[BEHAVIOR]`)
-   - The framework or process grew more complex than the work justified (`[BLOAT]`)
-   - Something worked particularly well (`[POSITIVE]`)
+   <!-- include: lesson-tags -->
 2. If nothing notable happened, skip the rest of the reflection steps (3–8) and go straight to Section 5.5. Never skip Section 5.5.
-3. Append each observation as a one-liner to `kamma/lessons.md` (create if needed):
-   ```
-   - YYYY-MM-DD [TAG] Short description of what happened
-   ```
-   No headers, no preamble, no "no lessons" entries. Just the lines.
-4. Read the full `kamma/lessons.md`. For each lesson that suggests a concrete, lasting improvement, classify it:
-   - `local`: specific to this repo, its workflow, or its conventions
-   - `global`: useful across projects
-5. Write to the right target:
-   - **Local** → repo root instruction file (prefer `AGENTS.md`, then `AGENT.md`, then `CLAUDE.md`; create `AGENTS.md` if none exist)
-   - **Global** → use this discovery order, pick the first that exists:
-     1. `~/.agents/AGENTS.md` (cross-agent shared instructions)
-     2. The running agent's own global file:
-
-        | CLI Agent    | Global instruction file              |
-        |--------------|--------------------------------------|
-        | Claude Code  | `~/.claude/CLAUDE.md`                |
-        | Codex        | `~/.codex/AGENTS.md`                 |
-        | Gemini CLI   | `~/.gemini/GEMINI.md`                |
-        | Kilo Code    | `~/.config/kilocode/AGENTS.md`       |
-        | OpenCode     | `~/.config/opencode/AGENTS.md`       |
-
-     3. If neither exists, create `~/.agents/AGENTS.md`.
-6. Keep additions minimal: one or two sentences per rule. Tell the user which file you updated and why.
-7. If no improvements apply, say nothing and move on.
-8. Recurring or cross-repo patterns (the same lesson repeating across threads or projects) are consolidated into the kamma framework itself by `/kamma:improve`, not here. Leave them in `lessons.md` for that pass.
+<!-- include: lessons-write -->
 
 ---
 
