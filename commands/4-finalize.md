@@ -21,16 +21,16 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 
 1. Check if the user provided a thread name as an argument.
 
-2. List all directories in `kamma/threads/`. For each, read `spec.md` for the description and check for `review.md` with a `PASSED` verdict.
+2. List all directories in `kamma/threads/`. For each, read `spec.md` for the description and check for `review.md` with a `PASSED` verdict. A loop thread (step 4) has passed review when its latest cycle record in `cycles/` has a `PASSED` verdict.
    - If no threads exist: "No active threads found. Nothing to finalize." Then stop.
 
 3. **Select:**
    - **If a name was provided:** Case-insensitive match against directory names and spec descriptions. Confirm if unique. If ambiguous, list the options.
-   - **If no name:** Pick the first thread with a `PASSED` review. Announce: "Automatically selecting the review-passed thread: '<description>'." If none have passed, say so and suggest `/kamma:3-review`.
+   - **If no name:** Pick the first thread with a `PASSED` review. Skip a loop thread unless the user has declared that loop complete. Announce: "Automatically selecting the review-passed thread: '<description>'." If none have passed, say so and suggest `/kamma:3-review`.
 
 4. **Loop Threads:**
    If the `spec.md` or `plan.md` contains the marker `> **Thread type:** Loop (standing thread)` OR a `cycles/` directory exists:
-   - **Do not archive per cycle:** A loop thread is only finalized when the user explicitly declares it complete according to its `spec.md`.
+   - **Do not archive per cycle:** A loop thread is only finalized when the user explicitly declares it complete according to its `spec.md`. If the user has not declared it complete, say so and stop.
    - If the user HAS declared it complete, proceed with finalize, but in the **Reflect and Learn** step (6.0), promote ONLY workflow-general or repo-general lessons from `learnings.md` into `kamma/lessons.md`. Task-specific lessons stay with the archived loop.
 
 ---
@@ -38,6 +38,8 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 ## 3.0 FINISH THE THREAD
 
 1. Verify that `kamma/threads/<thread_id>/review.md` exists and has a `PASSED` verdict. If not, explain that review hasn't cleared, point to `/kamma:3-review`, and continue only with non-blocking cleanup.
+
+   **Loop threads have no `review.md`.** For a loop, take the verdict from the latest cycle record in `cycles/`. Build the summary from all cycle records and `handoff.md`. Use what they hold in place of the `review.md` sections named below.
 
 2. Read the detailed content from `review.md` — specifically the Files Changed, Findings, Fixes Applied, Test Evidence, and Not Verified sections. Use this context (along with `spec.md`) to build the wrap-up summary instead of re-running checks or relying only on the spec.
 
@@ -109,7 +111,7 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 **Always suggest a commit message and description (do NOT run `git commit`):**
 - One concise commit message line in imperative mood, lowercase first word, under 72 characters. If a GitHub issue was referenced, include it: e.g., `fix: <description> (closes #<number>)`
 - Bulleted description explaining what changed and why. One bullet per change, each a single long line — however long, never manually wrapped or split across lines. One clause only — no "and"-chains, no semicolons, no parentheticals. Go down the page, not across it.
-- Bulleted list of only the files changed as part of this thread's work — not every file in the working tree. Cross-check `git status --short` / `git diff --name-only` against the thread's `plan.md` tasks and exclude unrelated changes. Sort alphabetically by full path (folder, then subfolder, then file). Never give a directory or wildcard in place of the explicit list.
+- Bulleted list of only the files changed as part of this thread's work — not every file in the working tree. Cross-check `git status --short` / `git diff --name-only` against the thread's `plan.md` tasks (for a loop, the implementation notes in its cycle records) and exclude unrelated changes. Sort alphabetically by full path (folder, then subfolder, then file). Never give a directory or wildcard in place of the explicit list.
 - **Verify the work is still there before listing it.** A concurrent session's commit, checkout, or reset can absorb or silently revert your changes, and `plan.md` saying something was changed, deleted, or untracked is not proof it still holds. Confirm each listed change against the tree (`git status --short`, plus `git ls-files` for a tracking change) and re-check that any deletion actually landed (`git show --stat`). If something has been reverted or swept into another commit, say so plainly instead of listing it as done.
 - Present all three:
   > **Commit message:** `<message>`
