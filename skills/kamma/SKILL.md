@@ -1,5 +1,5 @@
 ---
-name: kamma
+name: kamma-rules
 description: Spec-driven work skill for projects using Kamma. Use this skill when you detect a `kamma/` directory in the project, when working on tasks defined in a `plan.md` file, or when the user asks about threads, specs, or plans. Automatically follows the Kamma way of working.
 ---
 

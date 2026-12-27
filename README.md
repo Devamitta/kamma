@@ -49,6 +49,8 @@ just sync --create
 
 The sync tool copies the prompts to each supported AI tool's config directory. If `--create` is omitted, unsupported or missing/unstarted tools are skipped.
 
+Every tool gets two names. `kamma` is the full single-run cycle. `kamma-rules` is the work skill that holds the Kamma rules and loads by itself in a Kamma project.
+
 ## Commands
 
 | Command | Description |

@@ -133,7 +133,7 @@ Give a quick overview:
 
 ### 2.3 Create `kamma/workflow.md`
 
-1. Copy `templates/workflow.md` (relative to the Kamma package root) into `kamma/workflow.md`.
+1. Copy the workflow template into `kamma/workflow.md`. Use the first one that exists: `templates/workflow.md` in this skill's folder, `templates/kamma/workflow.md` in your CLI's config folder, or `templates/workflow.md` in the Kamma source repo.
 2. Announce that `kamma/workflow.md` was created from the standard template. Don't offer customization during setup.
 3. Update state: `{"last_successful_step": "2.3_workflow"}`
 

@@ -202,6 +202,49 @@ def render_antigravity_workflow(command: Command) -> str:
     return f"---\ndescription: {command.description}\n---\n\n{command.body}"
 
 
+def render_procedure_skill(command: Command) -> str:
+    """Render the full single-run procedure as the ``kamma`` skill."""
+    return (
+        f"---\nname: kamma\ndescription: {command.description}\n---\n\n{command.body}"
+    )
+
+
+def install_rules_skill(skills_root: Path) -> None:
+    """Install the work rules as the ``kamma-rules`` skill."""
+    target = skills_root / "kamma-rules"
+    remove_if_exists(target)
+    ensure_dir(target)
+    shutil.copy2(SKILLS_DIR / "kamma" / "SKILL.md", target / "SKILL.md")
+
+
+def unlink_procedure_links(skills_root: Path) -> None:
+    """Drop links at ``skills/kamma``, so no write or delete follows them."""
+    for path in (skills_root / "kamma", skills_root / "kamma" / "SKILL.md"):
+        if path.is_symlink():
+            path.unlink()
+
+
+def write_procedure_skill(skills_root: Path, command: Command) -> None:
+    unlink_procedure_links(skills_root)
+    write_text(skills_root / "kamma" / "SKILL.md", render_procedure_skill(command))
+
+
+def remove_competing_skill(path: Path) -> None:
+    """Remove a hand-made link to the rules that competes with ``/kamma``.
+
+    Only a link is removed. A real folder may hold the user's own files.
+    """
+    skill = path / "SKILL.md"
+    if not skill.is_file():
+        return
+    if "\nname: kamma-rules\n" not in skill.read_text(encoding="utf-8"):
+        return
+    if path.is_symlink():
+        path.unlink()
+    else:
+        print(f"  [yellow]{path} also answers to /kamma, remove it by hand[/yellow]")
+
+
 def resolve_opencode_command_dir(root: Path) -> Path:
     commands_dir = root / "commands"
     command_dir = root / "command"
@@ -328,6 +371,9 @@ def sync_claude(root: Path, commands: list[Command]) -> None:
             shutil.copy2(command.source, root / "commands" / "kamma.md")
         else:
             shutil.copy2(command.source, target / f"{command.base}.md")
+    remove_competing_skill(root / "skills" / "kamma")
+    install_rules_skill(root / "skills")
+    copy_tree_contents(TEMPLATES_DIR, root / "templates" / "kamma")
     install_kamma_gate_hooks(root, settings)
 
 
@@ -346,6 +392,7 @@ def sync_antigravity(root: Path, commands: list[Command]) -> None:
     workflows_target = root / "antigravity" / "global_workflows"
 
     remove_if_exists(root / "antigravity" / "skills" / "kamma")
+    unlink_procedure_links(skills_root)
     remove_if_exists(skill_target / "templates")
     remove_stale(
         [
@@ -355,15 +402,18 @@ def sync_antigravity(root: Path, commands: list[Command]) -> None:
     )
     remove_matching(skills_root, "kamma-*")
 
-    ensure_dir(skill_target)
-    shutil.copy2(SKILLS_DIR / "kamma" / "SKILL.md", skill_target / "SKILL.md")
+    install_rules_skill(skills_root)
     for command in commands:
         if command.base == "kamma":
+            write_procedure_skill(skills_root, command)
             continue
         step_dir = skills_root / f"kamma-{command.base}"
         write_text(step_dir / "SKILL.md", render_markdown_frontmatter(command))
         if command.base == "0-setup":
             copy_tree_contents(TEMPLATES_DIR, step_dir / "templates")
+
+    # The IDE workflows have no skill folder, so 0-setup finds the template here.
+    copy_tree_contents(TEMPLATES_DIR, root / "templates" / "kamma")
 
     ensure_dir(workflows_target)
     remove_matching(workflows_target, "kamma-*.md")
@@ -386,6 +436,7 @@ def sync_opencode(root: Path, commands: list[Command]) -> None:
             shutil.copy2(command.source, command_target / "kamma.md")
         else:
             shutil.copy2(command.source, command_target / f"kamma-{command.base}.md")
+    install_rules_skill(root / "skills")
     copy_tree_contents(TEMPLATES_DIR, root / "templates" / "kamma")
 
 
@@ -411,11 +462,10 @@ def sync_codex(root: Path, commands: list[Command]) -> None:
     for command in commands:
         write_text(prompt_target / f"kamma-{command.base}.md", command.body)
 
-    skill_target = skills_root / "kamma"
-    ensure_dir(skill_target)
-    shutil.copy2(SKILLS_DIR / "kamma" / "SKILL.md", skill_target / "SKILL.md")
+    install_rules_skill(skills_root)
     for command in commands:
         if command.base == "kamma":
+            write_procedure_skill(skills_root, command)
             continue
         write_text(
             skills_root / f"kamma-{command.base}" / "SKILL.md",
@@ -430,7 +480,7 @@ def sync_omp(root: Path, commands: list[Command]) -> None:
 
     omp has no slash commands — its skills are the only delivery mechanism, so
     each step ships as its own ``kamma-<step>`` skill next to the ``kamma``
-    work skill. Skills live in the shared agents directory (``~/.agents``),
+    procedure and the ``kamma-rules`` work skill. Skills live in the shared agents directory (``~/.agents``),
     which also holds the user's own skills: the sweep is prefix-scoped and
     never touches anything outside the ``kamma`` namespace. A manual symlink
     at ``skills/kamma`` is replaced by a real copy.
@@ -440,11 +490,10 @@ def sync_omp(root: Path, commands: list[Command]) -> None:
     remove_if_exists(skills_root / "kamma")
     remove_matching(skills_root, "kamma-*")
 
-    skill_target = skills_root / "kamma"
-    ensure_dir(skill_target)
-    shutil.copy2(SKILLS_DIR / "kamma" / "SKILL.md", skill_target / "SKILL.md")
+    install_rules_skill(skills_root)
     for command in commands:
         if command.base == "kamma":
+            write_procedure_skill(skills_root, command)
             continue
         step_dir = skills_root / f"kamma-{command.base}"
         write_text(step_dir / "SKILL.md", render_markdown_frontmatter(command))
@@ -458,17 +507,10 @@ def sync_kilo(root: Path, commands: list[Command]) -> None:
     # No kamma- prefix, and this directory holds the user's own skills, so the
     # sweep above cannot reach it.
     remove_stale([skills_root / "status"])
-    ensure_dir(skills_root / "kamma")
+    install_rules_skill(skills_root)
     for command in commands:
         if command.base == "kamma":
-            write_text(
-                skills_root / "kamma" / "SKILL.md",
-                "---\n"
-                "name: kamma\n"
-                f"description: {command.description}\n"
-                "---\n\n"
-                f"{command.body}",
-            )
+            write_procedure_skill(skills_root, command)
         else:
             skill_dir = skills_root / f"kamma-{command.base}"
             ensure_dir(skill_dir)

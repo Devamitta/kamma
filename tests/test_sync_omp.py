@@ -2,8 +2,8 @@
 
 sync_omp() is driven directly against a synthetic root: the function only
 writes under the root it is given, so a temp path proves the behaviour without
-touching the real ~/.agents directory. The orchestrator copy is compared
-verbatim against skills/kamma/SKILL.md, the file omp actually serves.
+touching the real ~/.agents directory. The rules copy is compared verbatim
+against skills/kamma/SKILL.md, the file omp actually serves.
 """
 
 from __future__ import annotations
@@ -52,7 +52,9 @@ def test_fresh_install_creates_orchestrator_step_skills_and_templates(
     sync.sync_omp(tmp_path, commands())
 
     orchestrator = tmp_path / "skills" / "kamma" / "SKILL.md"
-    assert orchestrator.read_text(encoding="utf-8") == (
+    assert "single-run body" in orchestrator.read_text(encoding="utf-8")
+    rules = tmp_path / "skills" / "kamma-rules" / "SKILL.md"
+    assert rules.read_text(encoding="utf-8") == (
         sync.SKILLS_DIR / "kamma" / "SKILL.md"
     ).read_text(encoding="utf-8")
     step = tmp_path / "skills" / "kamma-1-plan" / "SKILL.md"
@@ -74,12 +76,12 @@ def test_rerun_updates_changed_skill_content(tmp_path: Path) -> None:
     orchestrator = tmp_path / "skills" / "kamma" / "SKILL.md"
     orchestrator.write_text("stale orchestrator", encoding="utf-8")
 
-    sync.sync_omp(tmp_path, [command("kamma"), command("quick", "quick body v2")])
+    sync.sync_omp(
+        tmp_path, [command("kamma", "run body v2"), command("quick", "quick body v2")]
+    )
 
     assert "quick body v2" in step.read_text(encoding="utf-8")
-    assert orchestrator.read_text(encoding="utf-8") == (
-        sync.SKILLS_DIR / "kamma" / "SKILL.md"
-    ).read_text(encoding="utf-8")
+    assert "run body v2" in orchestrator.read_text(encoding="utf-8")
 
 
 def test_stale_step_skill_is_swept(tmp_path: Path) -> None:

@@ -23,7 +23,7 @@ them into whichever AI CLIs are present (Claude Code, Antigravity, Codex, etc.).
 - `hooks/kamma_gate.py` — the Claude Code enforcement hooks. `sync.py` copies this
   in and merges two entries into Claude Code's `settings.json`. No other tool has
   an equivalent yet.
-- `skills/kamma/SKILL.md` — the skill packaging of the same workflow.
+- `skills/kamma/SKILL.md` — the work rules. Sync installs it as `kamma-rules`; the name `kamma` belongs to `commands/kamma.md`.
 - `templates/workflow.md` — the workflow template `0-setup` writes into a project.
 - `install.sh` / `install.ps1` — bootstrap installers.
 
