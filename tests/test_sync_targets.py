@@ -16,9 +16,17 @@ def run_sync(home: Path) -> subprocess.CompletedProcess[str]:
     env = {
         name: value
         for name, value in os.environ.items()
-        if name not in ("USERPROFILE", "APPDATA", "LOCALAPPDATA")
+        if name
+        not in (
+            "USERPROFILE",
+            "HOMEDRIVE",
+            "HOMEPATH",
+            "APPDATA",
+            "LOCALAPPDATA",
+        )
     }
     env["HOME"] = str(home)
+    env["USERPROFILE"] = str(home)
     return subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "sync.py"), "--create"],
         env=env,
