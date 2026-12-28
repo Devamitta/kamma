@@ -73,7 +73,7 @@ For finite threads. Use it after all tasks are ticked.
 2. **Finish the Thread:**
    - After review is clear, run `/kamma:4-finalize`.
    - Mark the thread complete, sync project docs, and archive the completed thread there.
-   - If the thread references a GitHub issue, use the preserved issue number to post a summary comment and close the issue during finalize.
+   - If the thread references a GitHub issue, use the preserved issue number to post a summary comment during finalize. Close the issue only if the thread solves all of it, the change is on the default branch, and nothing is left to test or deploy.
 
 ### When a Phase Ends
 
@@ -106,7 +106,7 @@ Follow the project's commit conventions. If none defined, use:
 <type>(<scope>): <description>
 ```
 
-If the thread references a GitHub issue, the suggested commit message must also reference that issue number, for example `fix(parser): handle empty input (closes #123)`.
+If the thread references a GitHub issue, the suggested commit message must also reference that issue number, for example `fix(parser): handle empty input (closes #123)`. Use `closes` only if the commit is the last step for the whole issue; otherwise write `ref #123`.
 
 ### Types
 - `feat`: New feature

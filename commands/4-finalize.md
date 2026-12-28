@@ -85,13 +85,15 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 
 **If the thread references a GitHub issue** (in the description, `spec.md`, `plan.md`, or archived copies):
 
-1. Summarize the fix in 2–4 sentences.
+<!-- include: issue-close -->
+
+1. Summarize the fix in 2–4 sentences, and say what is still left.
 2. Tell the Claude Code spec gate that finalize is posting. The thread is already deleted, and with no thread the gate denies `gh` writes. Run it as its own command before the post, never chained with it, because the gate checks a command before it runs. Give it the issue number. The marker lasts 5 minutes, covers only the comment and the close on that issue, and does nothing where the hook is not installed:
    ```bash
    [ -f ~/.claude/hooks/kamma_gate.py ] && python3 ~/.claude/hooks/kamma_gate.py finalize-on <number> || true
    ```
 3. Post: `gh issue comment <number> --body "<summary>"`
-4. Close: `gh issue close <number>`
+4. Only if the issue close rule allows it: `gh issue close <number>`
 
 ---
 
@@ -99,10 +101,13 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 **Always run this**, with or without an issue.
 
 **Always suggest a commit message and description (do NOT run `git commit`):**
-- One concise commit message line in imperative mood, lowercase first word, under 72 characters. If a GitHub issue was referenced, include it: e.g., `fix: <description> (closes #<number>)`
+- One concise commit message line in imperative mood, lowercase first word, under 72 characters.
+<!-- include: issue-ref -->
 - Bulleted description explaining what changed and why. One bullet per change, each a single long line — however long, never manually wrapped or split across lines. One clause only — no "and"-chains, no semicolons, no parentheticals. Go down the page, not across it.
 - Bulleted list of only the files changed as part of this thread's work — not every file in the working tree. Cross-check `git status --short` / `git diff --name-only` against the thread's `plan.md` tasks (for a loop, the implementation notes in its cycle records) and exclude unrelated changes. Sort alphabetically by full path (folder, then subfolder, then file). Never give a directory or wildcard in place of the explicit list.
 <!-- include: files-changed -->
+
+<!-- include: pr-permit -->
 
 ---
 

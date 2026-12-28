@@ -18,7 +18,7 @@ You are an AI agent. Your job is to write a handoff file that preserves your cur
 
 3. **Select:**
    - **If a name was provided:** Case-insensitive match against directory names and spec descriptions. Confirm if unique. If ambiguous, list the options.
-   - **If no name:** Pick the first thread with incomplete tasks. If all are complete, say so and stop.
+   - **If no name:** Pick the first thread with incomplete tasks. Skip an unapproved thread (a line in its `spec.md` starts with `> **Not approved:**`) during auto-selection. If no other thread has incomplete tasks, say so and stop.
 
 ---
 

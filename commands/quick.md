@@ -143,7 +143,8 @@ When all implementation work is done and locally verified, explain specifically 
 4. Mark each request line from Stop 1 or added later met (tried and fully seen, or confirmed by the user), partly met (only read, or awaiting the user's device) or not met (missing, broken, narrowed or done only in part), and confirm nothing outside the agreed scope was modified.
 5. Consider regressions: could any change break existing behavior?
 <!-- include: review-severity -->
-7. After the review is done, run CodeRabbit review if available (`coderabbit review --agent`). Incorporate any findings. **Bound it — one attempt, one retry, then move on.** Run it in the foreground and wait for it to actually finish; don't end your turn early on a long-running review. If it errors, hangs, times out, or returns empty output, retry at most once — correcting the invocation for a known cause first if one applies (no configured remote → add `--base main --type uncommitted`; a commit landed mid-review → rerun with `--type committed`). If the retry also fails or a repo has no commits to review at all, stop trying: report CodeRabbit as unavailable and proceed on the agent review's findings alone. Never let an external tool's failure stall this change.
+7. After the review is done, run CodeRabbit review if available (`coderabbit review --agent --include-untracked`). Incorporate any findings.
+   <!-- include: coderabbit -->
 8. Fix any blocking or major findings immediately. Re-run verification after each fix. Repeat until none remain.
 9. Report the review outcome to the user concisely: request lines partly or not met first, then files changed, findings (or "No findings"), fixes applied, test evidence with what each check actually covered, what's not verified (state this even when there are no findings), and a verdict (PASSED | BLOCKED).
 
@@ -177,12 +178,15 @@ There is no thread directory to archive in the quick flow — nothing to copy or
 
 **If the change references a GitHub issue** (in the description or your scope notes):
 
+<!-- include: issue-close -->
+
 1. Extract the issue number.
-2. Summarize the fix in 2–4 sentences: what the issue was, what changed, how it was verified.
+2. Summarize the fix in 2–4 sentences: what the issue was, what changed, how it was verified. Say what is still left.
 3. Post the summary: `gh issue comment <number> --body "<summary>"`
-4. Close the issue: `gh issue close <number>`
+4. Only if the issue close rule allows it: `gh issue close <number>`
 
 <!-- include: commit-message -->
+<!-- include: issue-ref -->
 - Bulleted list of only the files changed as part of this work — not every file in the working tree. Cross-check `git status --short` / `git diff --name-only` against what you actually changed and exclude unrelated changes. Sort alphabetically by full path (folder, then subfolder, then file). Never give a directory or wildcard in place of the explicit list.
 - **Verify the work is still there before listing it.** A concurrent session's commit, checkout, or reset can absorb or silently revert your changes. Confirm each listed change against the tree (`git status --short`, plus `git ls-files` for a tracking change) and re-check that any deletion actually landed (`git show --stat`). If something has been reverted or swept into another commit, say so plainly instead of listing it as done.
 - Present all three:
@@ -217,3 +221,5 @@ This undoes the `quick-on` from Section 2.0. Run it even if Section 5.4 was skip
 ```
 
 Run it from the repo root. If you leave it out, the spec gate stays off for this session in this repo until the four-hour marker expires — which means the next piece of work in this session is ungated.
+
+<!-- include: pr-permit -->

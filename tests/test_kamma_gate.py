@@ -259,6 +259,7 @@ def test_marker_with_a_number_allows_comment_and_close_on_that_issue(
         "gh issue close 42\ngh issue delete 9",
         'gh issue comment 42 --body "$(gh issue delete 9)"',
         'gh issue comment 42 --body "`gh issue delete 9`"',
+        """gh issue comment 42 --body "${x#'"'}"; gh issue delete 9 #'""",
         "gh issue close 42 > out.txt",
         "gh issue close 42 -c a#b; gh issue delete 9",
         "gh issue close 42 # it's\ngh issue delete 9 # it's",
@@ -362,6 +363,188 @@ def test_incomplete_thread_deny_message_names_the_thread(repo: Path) -> None:
     reason = deny_reason(stdout)
     assert "20260914_halfdone" in reason
     assert "plan.md" in reason
+
+
+# --- the pull request permit -----------------------------------------------
+
+
+def test_no_thread_denies_a_pull_request_and_names_the_permit(repo: Path) -> None:
+    stdout, _ = run_gate(repo, "Bash", {"command": "gh pr create --fill"})
+    reason = deny_reason(stdout)
+    assert "pr-on" in reason
+    assert "--body-file" in reason
+
+
+def test_other_denied_writes_do_not_name_the_permit(repo: Path) -> None:
+    stdout, _ = run_gate(repo, "Bash", {"command": "gh pr merge 7"})
+    assert "pr-on" not in deny_reason(stdout)
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "gh pr create --fill",
+        "gh pr create --title 'fix: a; b' --body-file /tmp/body.md",
+        "gh pr create --title x --body 'uses `code` && more\nline two'",
+        "gh pr create --title x --body ''",
+        "gh pr create --title x --body 'set ${HOME} first'",
+        "gh pr new --fill",
+    ],
+)
+def test_permit_allows_exactly_one_pull_request(repo: Path, command: str) -> None:
+    assert quick(repo, "pr-on") == 0
+    stdout, _ = run_gate(repo, "Bash", {"command": command})
+    assert not is_denied(stdout)
+    stdout, _ = run_gate(repo, "Bash", {"command": command})
+    assert is_denied(stdout), "the permit must be used up"
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "gh pr merge 7",
+        "gh pr close 7",
+        "gh issue close 42",
+        "gh label delete old-label",
+        "gh pr create --fill && gh pr merge 7",
+        "gh pr create --fill; gh issue delete 9",
+        "gh pr create --fill | tee out.txt",
+        "gh pr create --fill\ngh issue delete 9",
+        'gh pr create --title x --body "$(gh issue delete 9)"',
+        # To bash, the quotes inside `${...}` are part of the pattern, so the
+        # `;` is live. A plain quote tracker reads it as quoted text.
+        """gh pr create --title "${x#'"'}"; gh issue delete 9 #'""",
+    ],
+)
+def test_permit_allows_nothing_else_and_is_not_used_up(
+    repo: Path, command: str
+) -> None:
+    assert quick(repo, "pr-on") == 0
+    stdout, _ = run_gate(repo, "Bash", {"command": command})
+    assert is_denied(stdout)
+    stdout, _ = run_gate(repo, "Bash", {"command": "gh pr create --fill"})
+    assert not is_denied(stdout)
+
+
+def test_permit_expires_after_five_minutes(repo: Path, isolated_home: Path) -> None:
+    assert quick(repo, "pr-on") == 0
+    markers = list((isolated_home / ".cache" / "kamma").glob("pr-*"))
+    assert len(markers) == 1
+    old = markers[0].stat().st_mtime - 301
+    os.utime(markers[0], (old, old))
+    stdout, _ = run_gate(repo, "Bash", {"command": "gh pr create --fill"})
+    assert is_denied(stdout)
+
+
+def test_permit_belongs_to_one_session(repo: Path) -> None:
+    assert quick(repo, "pr-on") == 0
+    command = {"command": "gh pr create --fill"}
+    stdout, _ = run_gate(repo, "Bash", command, session_id="other-session")
+    assert is_denied(stdout)
+    stdout, _ = run_gate(repo, "Bash", command)
+    assert not is_denied(stdout)
+
+
+def test_finalize_marker_does_not_cover_a_pull_request(repo: Path) -> None:
+    assert finalize_on(repo, "42") == 0
+    stdout, _ = run_gate(repo, "Bash", {"command": "gh pr create --fill"})
+    assert is_denied(stdout)
+
+
+def test_pr_on_says_so_when_it_cannot_write_the_marker(
+    repo: Path, tmp_path: Path
+) -> None:
+    not_a_folder = tmp_path / "file"
+    not_a_folder.write_text("x")
+    proc = subprocess.run(
+        [sys.executable, str(GATE), "pr-on"],
+        cwd=repo,
+        env={**os.environ, "HOME": str(not_a_folder)},
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0
+    assert "could not write the pull request marker" in proc.stderr
+
+
+def test_quick_off_also_ends_the_permit(repo: Path) -> None:
+    """A quick run is never gated, so the gate cannot use the permit up there."""
+    assert quick(repo, "quick-on") == 0
+    assert quick(repo, "pr-on") == 0
+    assert quick(repo, "quick-off") == 0
+    stdout, _ = run_gate(repo, "Bash", {"command": "gh pr create --fill"})
+    assert is_denied(stdout)
+
+
+def test_denied_pull_request_says_where_the_repo_option_goes(repo: Path) -> None:
+    assert quick(repo, "pr-on") == 0
+    stdout, _ = run_gate(repo, "Bash", {"command": "gh -R owner/repo pr create"})
+    assert "after `gh pr create`" in deny_reason(stdout)
+    command = {"command": "gh pr create -R owner/repo --fill"}
+    stdout, _ = run_gate(repo, "Bash", command)
+    assert not is_denied(stdout)
+
+
+@pytest.mark.parametrize("group", ["issue", "pr", "release", "repo", "gist"])
+def test_the_new_alias_of_create_is_a_write(repo: Path, group: str) -> None:
+    stdout, _ = run_gate(repo, "Bash", {"command": f"gh {group} new x"})
+    assert is_denied(stdout)
+
+
+# --- a thread nobody approved ----------------------------------------------
+
+
+def make_unapproved_thread(repo: Path) -> None:
+    """The shape `commands/_shared/leftovers-gate.md` tells finalize to write."""
+    d = make_thread(repo, "20261201_a_leftovers", ("spec.md", "plan.md"))
+    (d / "spec.md").write_text(
+        "> **Not approved:** confirm with the user before you start.\n\n# Leftovers\n"
+    )
+
+
+def test_an_unapproved_thread_does_not_unlock_a_shell_write(repo: Path) -> None:
+    make_unapproved_thread(repo)
+    stdout, _ = run_gate(repo, "Bash", {"command": "gh issue delete 5"})
+    assert is_denied(stdout)
+
+
+def test_deny_for_an_unapproved_thread_names_it_and_the_way_on(repo: Path) -> None:
+    make_unapproved_thread(repo)
+    stdout, _ = run_gate(repo, "Bash", {"command": "gh issue delete 5"})
+    reason = deny_reason(stdout)
+    assert "20261201_a_leftovers" in reason
+    assert "/kamma:2-do" in reason
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["\ufeff> **Not approved:** x", " > **Not approved:** x", ">**not approved:** x"],
+)
+def test_a_hand_edited_marker_still_counts(repo: Path, line: str) -> None:
+    d = make_thread(repo, "20261201_a_leftovers", ("spec.md", "plan.md"))
+    (d / "spec.md").write_text(line + "\n", encoding="utf-8")
+    stdout, _ = run_gate(repo, "Bash", {"command": "gh issue delete 5"})
+    assert is_denied(stdout)
+
+
+def test_an_approved_thread_beside_an_unapproved_one_unlocks_it(repo: Path) -> None:
+    make_unapproved_thread(repo)
+    make_thread(repo, "20261210_b", ("spec.md", "plan.md"))
+    stdout, _ = run_gate(repo, "Bash", {"command": "gh issue delete 5"})
+    assert not is_denied(stdout)
+
+
+def test_an_unapproved_thread_does_not_block_a_file_edit(repo: Path) -> None:
+    make_unapproved_thread(repo)
+    stdout, _ = run_gate(repo, "Write", {"file_path": str(repo / "src" / "app.py")})
+    assert not is_denied(stdout)
+
+
+def test_a_spec_that_only_mentions_the_marker_counts_as_approved(repo: Path) -> None:
+    d = make_thread(repo, "20261228_c", ("spec.md", "plan.md"))
+    (d / "spec.md").write_text("A line that starts with `> **Not approved:**`.\n")
+    stdout, _ = run_gate(repo, "Bash", {"command": "gh issue delete 5"})
+    assert not is_denied(stdout)
 
 
 # --- hole 2: shell commands are never checked ------------------------------

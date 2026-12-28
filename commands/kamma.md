@@ -195,7 +195,8 @@ When all implementation work is done and locally verified, explain specifically 
    - **Test coverage:** Do the tests verify the key behaviors in the spec?
    - **Regressions:** Could any change break existing behavior?
 <!-- include: review-severity -->
-7. After the agent review is done, run CodeRabbit review if available (`coderabbit review --agent`). Incorporate any findings. **Bound it — one attempt, one retry, then move on.** Run it in the foreground and wait for it to actually finish; don't end your turn early on a long-running review. If it errors, hangs, times out, or returns empty output, retry at most once — correcting the invocation for a known cause first if one applies (no configured remote → add `--base main --type uncommitted`; a commit landed mid-review → rerun with `--type committed`). If the retry also fails or a repo has no commits to review at all, stop trying: report CodeRabbit as unavailable and proceed on the agent review's findings alone. Never let an external tool's failure stall this thread.
+7. After the agent review is done, run CodeRabbit review if available (`coderabbit review --agent --include-untracked`). Incorporate any findings.
+   <!-- include: coderabbit -->
 8. Fix any blocking or major findings immediately. Re-run verification after each fix. Repeat until none remain.
 9. Make sure `plan.md` reflects the actual state of the work.
 10. Then write `kamma/threads/<thread_id>/review.md` with the following sections:
@@ -257,18 +258,23 @@ When all implementation work is done and locally verified, explain specifically 
 
 **If the thread references a GitHub issue** (in the description, `spec.md`, or `plan.md`):
 
+<!-- include: issue-close -->
+
 1. Extract the issue number.
-2. Summarize the fix in 2–4 sentences: what the issue was, what changed, how it was verified.
+2. Summarize the fix in 2–4 sentences: what the issue was, what changed, how it was verified. Say what is still left.
 3. Tell the Claude Code spec gate that finalize is posting. The thread is already deleted, and with no thread the gate denies `gh` writes. Run it as its own command before the post, never chained with it, because the gate checks a command before it runs. Give it the issue number. The marker lasts 5 minutes, covers only the comment and the close on that issue, and does nothing where the hook is not installed:
    ```bash
    [ -f ~/.claude/hooks/kamma_gate.py ] && python3 ~/.claude/hooks/kamma_gate.py finalize-on <number> || true
    ```
 4. Post the summary: `gh issue comment <number> --body "<summary>"`
-5. Close the issue: `gh issue close <number>`
+5. Only if the issue close rule allows it: `gh issue close <number>`
 
 <!-- include: commit-message -->
+<!-- include: issue-ref -->
 - Bulleted list of only the files changed as part of this thread's work — not every file in the working tree. Cross-check `git status --short` / `git diff --name-only` against the thread's `plan.md` tasks and exclude unrelated changes. Sort alphabetically by full path (folder, then subfolder, then file). Never give a directory or wildcard in place of the explicit list.
 <!-- include: files-changed -->
+
+<!-- include: pr-permit -->
 
 ### 5.4 Reflect and Learn
 **Run autonomously. Keep the user informed but don't ask for approval.**

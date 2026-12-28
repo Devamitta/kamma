@@ -1,0 +1,1 @@
+- If a GitHub issue was referenced, end the commit message line with its number. Write `(closes #<number>)` only if the commit is the last step for the whole issue. If anything else is left (another part, a test by the user, a deploy), write `(ref #<number>)`.

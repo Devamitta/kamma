@@ -24,7 +24,7 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 
 3. **Select:**
    - **If a name was provided:** Case-insensitive match against directory names and spec descriptions. Confirm if unique. If ambiguous, list the options.
-   - **If no name:** Pick the first thread with incomplete tasks. Announce: "Automatically selecting the next incomplete thread: '<description>'." If all threads are complete, say so and suggest the next step.
+   - **If no name:** Pick the first thread with incomplete tasks. Take an unapproved thread (a line in its `spec.md` starts with `> **Not approved:**`) only if no approved one is left. Announce: "Automatically selecting the next incomplete thread: '<description>'." If all threads are complete, say so and suggest the next step.
 
 ---
 
@@ -47,7 +47,7 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
    - `kamma/threads/<thread_id>/spec.md`
    - `kamma/threads/<thread_id>/handoff.md` (if it exists — context from a previous session)
    - `kamma/workflow.md`
-   - If `spec.md` says `**Not approved:**`, show its tasks and wait for the user to confirm them. Then remove that line.
+   - If a line in `spec.md` starts with `> **Not approved:**`, show its tasks and wait for the user to confirm them. Then remove that line.
    - If the thread references a GitHub issue, keep that number visible and unchanged throughout.
    - If `workflow.md` or `handoff.md` can't be read, say what failed, try to recover, and keep going. If `spec.md` or `plan.md` is missing, the SPEC GATE applies — do not implement; create them first.
 
