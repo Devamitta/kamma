@@ -14,7 +14,7 @@ Division of labour with finalize:
 TO-DO LIST: Keep a running to-do list for this command. Add work before you start it, tick items off as you finish.
 
 ### 1.1 Boundaries (read before doing anything)
-- **Run anywhere, write only inside the kamma source repo.** Reading roams the whole machine; the ONLY files you may modify are the kamma framework files and the backlog `kamma/improve.md`, both under the located kamma repo.
+- **Run anywhere, write only inside the kamma source repo.** Reading roams the whole machine; the ONLY files you may modify are the kamma framework files, the backlog `kamma/improve.md`, and a thread that the user asked for (Section 7.0), all under the located kamma repo. The one public action allowed is the issue in Section 7.0.
 - **Never** edit agent files (`AGENTS.md` / `CLAUDE.md`, local or global) — finalize owns those. **Never** edit any other repo. **Never** run git that writes — no commit, push, or add. (Read-only git commands are fine.)
 - **Question Tool Rule:** every question to the user goes through a native question tool (`AskUserQuestion` first, then `request_user_input`). Fall back to plain chat only if the tool call actually fails.
 
@@ -46,8 +46,9 @@ Call the chosen directory `<KAMMA>`. Every write below happens under `<KAMMA>/`.
 ## 4.0 EXTRACT NEW LESSONS (batched, compaction-safe)
 Create a working file `<KAMMA>/kamma/improve-triage-<YYYYMMDD>.md` (use today's date). Process the lesson files in batches of ~15. For each source repo:
 
-- Look up its watermark in `improve.md`'s `## Sources` section: the date through which this source was last processed. Ingest every lesson dated **on or after** that watermark (all lines for a new source). Re-reading the watermark day is deliberate — the dedup in Phase 6 drops anything already recorded, so a lesson appended later on the same day is never lost. (Same-day lessons that were filtered as noise carry no backlog evidence and are simply re-evaluated each run — idempotent and harmless.)
+- Look up its watermark in `improve.md`'s `## Sources` section: the date through which this source was last processed. Ingest every lesson dated **on or after** that watermark (all lines for a new source). Re-reading the watermark day is deliberate — the dedup in Phase 6 drops anything already recorded, so a lesson appended later on the same day is never lost. (Same-day lessons dropped in Phase 5 carry no backlog evidence and are simply re-evaluated each run — idempotent and harmless.)
 - Append each new line to the working file as: `<repo> <date> [TAG] <text>`.
+- `[KAMMA]` lines go first, under a `## Kamma` heading. They are about kamma: do not judge their topic again.
 - `[POSITIVE]` lines go under a `## Working well` heading — they are preserve-signals, not issues.
 - `[BLOAT]` lines go under a `## Prune candidates` heading — each says a rule or process grew more complex than the work justified. They are removal signals: Phase 5 turns a recurring cluster into a removal or simplification, never a new rule.
 
@@ -58,7 +59,7 @@ Never hold extraction results only in context — write them to the working file
 ## 5.0 DETECT RECURRENCE & DEDUP AGAINST EXISTING RULES
 This phase is the whole point — be rigorous.
 
-1. **Cluster by theme** (not exact text) across repos and dates. A cluster seen in ≥2 repos OR ≥3 times is **systemic**. A single sighting is noise unless it is severe (data loss, a rule violation).
+1. Drop each lesson that is about its own project and not about kamma. **Cluster by theme** (not exact text) across repos and dates. A cluster seen in ≥2 repos OR ≥3 times is **systemic**. Anything seen less is parked (Section 6.0) unless it is severe (data loss, a rule violation), which counts as systemic. Count new sightings together with the evidence of a parked item.
 2. **Rank** clusters by frequency × recency: a recent cluster outweighs an older one of equal count. Staleness check: if a cluster targets a framework area that was since rewritten (`git -C <KAMMA> log --oneline` of the relevant file), drop or down-rank it.
 3. **Dedup against what already exists — before proposing anything.** For each systemic cluster, grep the kamma prompts (`<KAMMA>/commands/*.md`, `<KAMMA>/commands/_shared/*.md`, `skills/kamma/SKILL.md`, `templates/`) and the global agent file (read-only):
    - **Not present anywhere** → propose adding it to the right framework file.
@@ -78,39 +79,51 @@ Merge each cluster into `improve.md`:
 1. **Matches a Done item** but a newer lesson re-reports it → **REGRESSION**: move it back to Remaining at High severity, tagged `REGRESSION`.
 2. **Matches a Remaining item** → append the new `<repo>@<date>` evidence and bump its count. Skip any `<repo>@<date>` evidence already listed (this is what makes re-reading the watermark day safe).
 3. **New** → add under the right severity (High/Medium/Low) with the next free issue number.
+4. **Not systemic** → one line under `### Parked` with its evidence. If it is already there, add only evidence not listed yet, and move it up to the right severity once it is systemic.
 
 Every Remaining issue carries an evidence line `(seen in N: <repo>@<date>, …)` (list at most 5, then `+K more`). Severity guide: High = wrong work reaches the user or a phase can't complete; Medium = recurring friction/wasted effort; Low = cosmetic or rare.
 
 Backlog structure (create sections that don't exist):
 - `## Done` — table of resolved issues. Removals and simplifications get rows too (tag them `REMOVAL`), so the table shows what the framework dropped as well as what it added.
-- `## Remaining — prioritized` — High / Medium / Low subsections.
+- `## Remaining — prioritized` — High / Medium / Low subsections, then `### Parked`.
 - `## Working well — preserve` — `[POSITIVE]` patterns worth protecting.
-- `## Sources` — the watermark, one line per source repo: `<repo>: processed through <date>`. This is how processed vs unprocessed is tracked; source `lessons.md` files are never modified.
+- `## Sources` — the watermark, one line per source repo: `<repo>: processed through <date>`. Source `lessons.md` files are never modified. Above them, on its own line, `Last run: <YYYY-MM-DD>` with nothing before it: finalize counts new `[KAMMA]` lessons from that date. Set it to today after the merge, only if the scan root was `$HOME`.
 - `## Notes for next session`.
 
 ---
 
-## 7.0 PRESENT TOP 5 AND PICK
+## 7.0 PRESENT AND PICK
 Rank Remaining by severity, then recency-weighted frequency, tie-break toward quick wins. Present a table:
 
 | # | Issue | Target | Severity | Seen | Why now |
 
-Below it, report in one or two lines: sources scanned, new lessons, new issues, regressions, and the `commands/` line count (`wc -l <KAMMA>/commands/*.md <KAMMA>/commands/_shared/*.md`) against the last count in `## Notes for next session` (if none is recorded yet, say so and establish the baseline), with a one-clause verdict: grew, shrank, or flat, and whether the growth is justified by what was added. Then ask the user to pick one (native question tool; top 4 as options with "Why now" as the description, the rest reachable via Other).
+Below it, report in one or two lines: sources scanned, new lessons, new issues, regressions, and the `commands/` line count (`wc -l <KAMMA>/commands/*.md <KAMMA>/commands/_shared/*.md`) against the last count in `## Notes for next session` (if none is recorded yet, say so and establish the baseline), with a one-clause verdict: grew, shrank, or flat, and whether the growth is justified by what was added. List the parked items too, one line each. Then ask the user to take one, several or all, parked ones included (native question tool, more than one choice allowed; top 4 as options with "Why now" as the description, the rest reachable via Other).
 
-Work the chosen issue:
+**Find the cause before a fix:** for each chosen item, read the current prompt and its history (`git -C <KAMMA> log -p -- <file>`). If it is already fixed or sits in another file, correct the item first.
+
+**Can the user push to the main repo?** `gh repo view bdhrs/kamma --json viewerPermission` shows ADMIN, MAINTAIN or WRITE. If it does not or the command fails, ask whether the user plans a pull request. If they do, fix it in the repo. If not, edit nothing, draft one GitHub issue for all chosen items, then go to Section 8.0:
+1. Search first: `gh issue list --repo bdhrs/kamma --state all --search "<words>"`. If one covers it, offer a comment there.
+2. Follow `.github/ISSUE_TEMPLATE/bug_report.md`. Name no private repo and quote no lesson.
+3. Scan the draft with the rules below. The scan list is only the draft.
+   <!-- include: privacy-scan -->
+4. Show the draft, and post it only after the user approves that text. If the Claude Code gate denies the post, give the user the command to run.
+
+**Several items, fixed in the repo** → make one thread for them in `<KAMMA>` with `/kamma:1-plan`. Mark each item `planned: <thread id>` under Remaining, and make step 1 of Section 8.0 the last task of that plan. Fix nothing now; go to Section 8.0.
+
+**One item, fixed in the repo:**
 - **FRAMEWORK** → apply the fix to the source file under `<KAMMA>/`. Keep the change minimal: remove or simplify before you rewrite, rewrite before you escalate, escalate before you add. Then remind the user to run `just sync` to propagate.
 - **AGENT-SUGGESTION / NEEDS** → there is nothing to write in the framework; present the recommendation for the user to act on (or to feed to finalize).
 
 ---
 
 ## 8.0 CLOSE THE LOOP (automatic — don't wait to be asked)
-As soon as the fix is applied, before reporting completion:
-1. Move the issue from Remaining to the `## Done` table with the date, the target file, and a one-line summary. Mark removals and simplifications `REMOVAL`. If only part was fixed, leave the residue as a new numbered Remaining issue with its original evidence.
+As soon as the fix is applied, the thread is planned, or the issue is posted or left as a draft, before reporting completion:
+1. Only for a fix that is applied: move the issue from Remaining to the `## Done` table with the date, the target file, and a one-line summary. Mark removals and simplifications `REMOVAL`. If only part was fixed, leave the residue as a new numbered Remaining issue with its original evidence.
 2. Advance each processed source's watermark in `## Sources` to the newest lesson date seen for that source.
 3. Update `## Notes for next session`: record today's `commands/` line count there, and anything else that changed.
 4. Delete the `improve-triage-*.md` working file.
 
-Never end with the fixed issue still under Remaining. Finish with a ready-to-use commit block (do NOT run git — the user commits):
+Under Remaining, mark an item sent to GitHub `reported: #<number>`, and one with an unposted draft `drafted`, with the draft text in `## Notes for next session`. Never end with the fixed issue still under Remaining. Finish with a ready-to-use commit block (do NOT run git — the user commits):
 - **Commit message** — one conventional-commit subject (`feat:`/`fix:`/`docs:` …, ≤72 chars, imperative).
 - **Description** — bullets, each ≤72 chars, one clause each.
 - **Changed files** — every file created or modified, including `kamma/improve.md`.

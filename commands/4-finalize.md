@@ -117,34 +117,4 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 
 2. If nothing notable, skip the rest.
 
-3. Append each observation to `kamma/lessons.md` (create if needed):
-   ```
-   - YYYY-MM-DD [TAG] Short description of what happened
-   ```
-   No headers, no preamble. Just the lines.
-
-4. Read the full `kamma/lessons.md`. For each lesson that suggests a lasting improvement, classify:
-   - `local`: specific to this repo
-   - `global`: useful across projects
-
-5. Write to the right target:
-   - **Local** → repo root instruction file (`AGENTS.md` > `AGENT.md` > `CLAUDE.md`; create `AGENTS.md` if none exist)
-   - **Global** → use this discovery order, pick the first that exists:
-     1. `~/.agents/AGENTS.md` (cross-agent shared instructions)
-     2. The running agent's own global file:
-
-        | CLI Agent    | Global instruction file              |
-        |--------------|--------------------------------------|
-        | Claude Code  | `~/.claude/CLAUDE.md`                |
-        | Codex        | `~/.codex/AGENTS.md`                 |
-        | Gemini CLI   | `~/.gemini/GEMINI.md`                |
-        | Kilo Code    | `~/.config/kilocode/AGENTS.md`       |
-        | OpenCode     | `~/.config/opencode/AGENTS.md`       |
-
-     3. If neither exists, create `~/.agents/AGENTS.md`.
-
-6. Keep additions minimal. Tell the user which file and why.
-
-7. If no improvements apply, say nothing.
-
-8. Recurring or cross-repo patterns (the same lesson piling up across threads or projects) are not for this step — they are consolidated into the kamma framework itself by `/kamma:improve`. Leave them in `lessons.md` for that pass.
+<!-- include: lessons-write -->

@@ -1,26 +1,32 @@
-3. Append each observation as a one-liner to `kamma/lessons.md` (create if needed):
+3. Read the full `kamma/lessons.md` and skip what it already says, unless the problem came back after a fix. Append each other observation as a one-liner (create the file if needed):
    ```
    - YYYY-MM-DD [TAG] Short description of what happened
    ```
-   No headers, no preamble, no "no lessons" entries. Just the lines.
-4. Read the full `kamma/lessons.md`. For each lesson that suggests a concrete, lasting improvement, classify it:
-   - `local`: specific to this repo, its workflow, or its conventions
+   Only the lines: no headers, no "no lessons" entries.
+
+   If the lesson is about kamma itself, write `- YYYY-MM-DD [TAG] [KAMMA] <prompt>: <problem>, <change wanted>` and skip steps 4 to 6 for it. Then count the ones in all repos since the last improve run:
+   ```bash
+   find "$HOME" -maxdepth 6 \( -name '.?*' -o -name Library -o -name node_modules \) -prune -o -type f \( -path '*/kamma/lessons.md' -o -path '*/kamma/improve.md' \) -exec grep -h '' {} + | awk '/^Last run: /{if($3>d)d=$3} /^- .*\[KAMMA\]/{a[++n]=$2} END{for(i=1;i<=n;i++)if(a[i]>d)c++;print c+0}'
+   ```
+   At 10 or more, print one line: "<N> suggestions for kamma are waiting, run `/kamma:improve` when you like." Do not wait for an answer or start it yourself.
+4. Classify each lesson you just added that suggests a lasting improvement:
+   - `local`: specific to this repo
    - `global`: useful across projects
 5. Write to the right target:
-   - **Local** → repo root instruction file (prefer `AGENTS.md`, then `AGENT.md`, then `CLAUDE.md`; create `AGENTS.md` if none exist)
-   - **Global** → use this discovery order, pick the first that exists:
-     1. `~/.agents/AGENTS.md` (cross-agent shared instructions)
+   - **Local** → repo root instruction file (`AGENTS.md` > `AGENT.md` > `CLAUDE.md`; create `AGENTS.md` if none exist)
+   - **Global** → the first that exists:
+     1. `~/.agents/AGENTS.md`
      2. The running agent's own global file:
 
-        | CLI Agent    | Global instruction file              |
-        |--------------|--------------------------------------|
-        | Claude Code  | `~/.claude/CLAUDE.md`                |
-        | Codex        | `~/.codex/AGENTS.md`                 |
-        | Gemini CLI   | `~/.gemini/GEMINI.md`                |
-        | Kilo Code    | `~/.config/kilocode/AGENTS.md`       |
-        | OpenCode     | `~/.config/opencode/AGENTS.md`       |
+        | CLI Agent | Global instruction file |
+        |---|---|
+        | Claude Code | `~/.claude/CLAUDE.md` |
+        | Codex | `~/.codex/AGENTS.md` |
+        | Gemini CLI | `~/.gemini/GEMINI.md` |
+        | Kilo Code | `~/.config/kilocode/AGENTS.md` |
+        | OpenCode | `~/.config/opencode/AGENTS.md` |
 
      3. If neither exists, create `~/.agents/AGENTS.md`.
-6. Keep additions minimal: one or two sentences per rule. Tell the user which file you updated and why.
-7. If no improvements apply, say nothing and move on.
-8. Recurring or cross-repo patterns (the same lesson repeating across threads or projects) are consolidated into the kamma framework itself by `/kamma:improve`, not here. Leave them in `lessons.md` for that pass.
+6. Keep additions to one or two sentences per rule. Name the file and the reason.
+7. These files came after the privacy scan and the file list. Scan your new lines the same way, and tell the user to add each file that git does not ignore.
+8. Leave recurring or cross-repo patterns in `lessons.md` for `/kamma:improve`.

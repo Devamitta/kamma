@@ -65,7 +65,7 @@ Every tool gets two names. `kamma` is the full single-run cycle. `kamma-rules` i
 | `/kamma:3-review` | Review finished work or a loop cycle, ideally in a fresh tool or session |
 | `/kamma:4-finalize` | Finish a reviewed thread or completed loop, update docs, and clean up |
 | `/kamma:handoff` | Save session context to the active thread so the next agent can resume |
-| `/kamma:improve` | Consolidate recurring lessons across repos into kamma framework improvements |
+| `/kamma:improve` | Consolidate recurring lessons across repos into kamma framework improvements, one or several at once; finalize suggests it when 10 suggestions about kamma are waiting |
 | `/kamma:eval` | Run one real job through several Kamma methods in clean copies of the repo, then compare cost, time, correctness and checkability |
 
 

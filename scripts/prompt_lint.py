@@ -17,7 +17,7 @@ SIZE_LIMITS = {
     "4-finalize": 17000,
     "eval": 10000,
     "handoff": 3000,
-    "improve": 12500,
+    "improve": 15500,
     "kamma": 42000,
     "loop": 5500,
     "quick": 33000,
