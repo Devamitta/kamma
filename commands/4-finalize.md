@@ -65,11 +65,9 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 
 <!-- include: leftovers-gate -->
 
-1. Ensure `kamma/archive/` exists.
-2. Copy `kamma/threads/<thread_id>/` to `kamma/archive/<thread_id>/`. If that path exists, pick a unique variant. Never create an `archive/` directory under `kamma/threads/` — that path is reserved for live threads.
-3. Delete `kamma/threads/<thread_id>/` and its contents.
-4. If `kamma/threads.md` exists, delete it — legacy file.
-5. Report where the thread was archived.
+1. Archive the thread:
+   <!-- include: archive-thread -->
+2. Report where the thread was archived.
 
 ---
 
@@ -88,7 +86,7 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 <!-- include: issue-close -->
 
 1. Summarize the fix in 2–4 sentences, and say what is still left.
-2. Tell the Claude Code spec gate that finalize is posting. The thread is already deleted, and with no thread the gate denies `gh` writes. Run it as its own command before the post, never chained with it, because the gate checks a command before it runs. Give it the issue number. The marker lasts 5 minutes, covers only the comment and the close on that issue, and does nothing where the hook is not installed:
+2. Tell the Claude Code spec gate that finalize is posting. The thread is already archived, and with no thread the gate denies `gh` writes. Run it as its own command before the post, never chained with it, because the gate checks a command before it runs. Give it the issue number. The marker lasts 5 minutes, covers only the comment and the close on that issue, and does nothing where the hook is not installed:
    ```bash
    [ -f ~/.claude/hooks/kamma_gate.py ] && python3 ~/.claude/hooks/kamma_gate.py finalize-on <number> || true
    ```
@@ -104,7 +102,7 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 - One concise commit message line in imperative mood, lowercase first word, under 72 characters.
 <!-- include: issue-ref -->
 - Bulleted description explaining what changed and why. One bullet per change, each a single long line — however long, never manually wrapped or split across lines. One clause only — no "and"-chains, no semicolons, no parentheticals. Go down the page, not across it.
-- Bulleted list of only the files changed as part of this thread's work — not every file in the working tree. Cross-check `git status --short` / `git diff --name-only` against the thread's `plan.md` tasks (for a loop, the implementation notes in its cycle records) and exclude unrelated changes. Sort alphabetically by full path (folder, then subfolder, then file). Never give a directory or wildcard in place of the explicit list.
+- Bulleted list of only the files changed as part of this thread's work — not every file in the working tree. Cross-check `git status --short` / `git diff --name-only` against the thread's `plan.md` tasks, the Files Changed in `review.md` and the links changed when archiving (for a loop, the implementation notes in its cycle records) and exclude unrelated changes. Sort alphabetically by full path (folder, then subfolder, then file). Never give a directory or wildcard in place of the explicit list.
 <!-- include: files-changed -->
 
 <!-- include: pr-permit -->

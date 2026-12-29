@@ -53,7 +53,7 @@ If the `spec.md` or `plan.md` contains the marker `> **Thread type:** Loop (stan
    - `kamma/workflow.md`
    - `kamma/project.md`
    - `kamma/tech.md`
-   - `kamma/threads/<thread_id>/handoff.md` (if present)
+   - `kamma/threads/<thread_id>/handoff.md` (if present). It may be old: check it against git, the files and the other live threads before you act on it.
    - Verify any GitHub issue reference is visible and consistent.
    - Cold orientation: from these files alone, state the objective, what changed, and what is unverified; if you cannot, record it as a `minor` finding against the file that failed you.
 
@@ -62,7 +62,8 @@ If the `spec.md` or `plan.md` contains the marker `> **Thread type:** Loop (stan
    - Review changed files — evaluate each across five axes:
      1. **Correctness** — does it match the spec, handle edge cases, cover error paths?
      <!-- include: review-axes -->
-   - Review test or lint outputs if available. **Check the check, not just its result.** A command that returned green is not evidence of full coverage — confirm it ran in the same mode/scope the real pipeline uses (a single-file check is not the project-wide one; a hand-written approximation of a rule is not the rule itself) and against enough of the real data to matter, not just a hand-picked or first-hit case. If a claim is "verified manually", confirm what subset was actually exercised — a manual pass that happens to skip the only affected rows is not a pass.
+   - Review test or lint outputs if available.
+     <!-- include: check-the-check -->
    - Check for dead code introduced or orphaned by this thread — unused functions, replaced components, unreferenced constants. List them explicitly as findings; do not delete without noting them.
 
 3. Summarize what changed:
@@ -136,6 +137,7 @@ Severity definitions:
 2. Minor issues should also be fixed unless the user explicitly defers them.
 3. After fixes, rerun the relevant verification and update the review conclusion.
 4. Don't declare review-complete while unresolved blocking findings remain.
+   <!-- include: open-decisions -->
 
 ---
 
