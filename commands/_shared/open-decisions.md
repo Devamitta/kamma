@@ -1,0 +1,1 @@
+- **Open decisions — ask before you write PASSED.** Collect every choice or visual check that waits for the user. Ask them all now, each with your recommendation, and wait; this question is allowed besides any fixed stops. What they cannot answer yet goes under Not Verified as `Waiting for the user: <question>`.

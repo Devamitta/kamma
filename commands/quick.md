@@ -9,7 +9,7 @@ You are an AI agent assistant for the Kamma spec-driven work framework. This is 
 
 **Use `/kamma` instead of this command when** the task spans multiple phases, needs a durable spec a future agent will read, is architecturally novel, or touches many interconnected systems. If you discover mid-run that the change is bigger than it looked — multiple phases emerging, scope creeping, a spec genuinely needed — stop, say so, and recommend the user re-run with `/kamma`. Quick is for changes you can hold in your head.
 
-**There are exactly two stops in this flow.** Everything else runs autonomously.
+**There are exactly two stops in this flow.** Everything else runs autonomously, apart from questions about open decisions (before PASSED) and leftovers.
 
 1. **Present the approach** — show a brief plain-language summary of what you'll change and how you'll verify it, then wait for approval before implementing.
 2. **Ask the user to test** — after implementation, ask the user to test. If they confirm, proceed to review and finalize immediately. Only ask "Can I review and finalize?" after fixing reported issues.
@@ -57,7 +57,7 @@ If the work is tied to a GitHub issue, ask for or preserve the issue number and 
 
 ### 3.2 Decide the Approach
 
-1. **VERIFY GATE — establish facts before assumptions.** Any concrete claim you'll rely on (a count, a data format, a file's actual content, which code layer something lives in, which control consumes a value) must come from reading the real source — code, data, or a quick check — not from memory, a name match, or how the request framed it. If the change depends on "every place X happens," run an exhaustive sweep (grep the literal string/pattern, not just the obvious call form, and include hidden paths) before declaring the affected files complete — a partial sweep produces a plan that looks complete and isn't. For a rename or move, the sweep covers every referrer in the repo; consumers outside it (other repos, configs, CI, scheduled jobs, agent configs) cannot be grepped, so ask in the next question round, and update every referrer in the same change.
+1. **VERIFY GATE — establish facts before assumptions.** Any concrete claim you'll rely on (a count, a data format, a file's actual content, which code layer something lives in, which control consumes a value) must come from reading the real source — code, data, or a quick check — not from memory, a name match, or how the request framed it. If the change depends on "every place X happens," run an exhaustive sweep (grep the literal string/pattern, not just the obvious call form, and include hidden paths) before declaring the affected files complete — a partial sweep produces a plan that looks complete and isn't. For a rename, move or removal, the sweep covers every referrer in the repo; consumers outside it (other repos, configs, CI, scheduled jobs, agent configs) cannot be grepped, so ask who uses it in the next question round, and update every referrer in the same change.
 
 2. Read the relevant code and project context. Identify your key assumptions — about scope, affected files, and approach. If any assumption is uncertain and getting it wrong would change what you build, surface it as a question. Batch all questions into a single round using the native question/input tool and wait. Fall back to a normal message only if no such tool is available. If everything can be confidently inferred, skip the question round and proceed.
 
@@ -67,7 +67,7 @@ If the work is tied to a GitHub issue, ask for or preserve the issue number and 
 
 5. **Failing test first, for bug fixes.** If this change is a bug fix, the first to-do item must be writing a test that fails for the reported reason — not a fix. Run it and paste the actual failure output into your reply before any fix item begins. There's no `plan.md` in this flow, so the chat reply is the record. This turns "I fixed it" into something falsifiable and gives the BASELINE GATE something concrete to stand on. Non-bug changes are unaffected — their existing `→ verify:` checks already cover this.
 
-6. Break the change into a short ordered to-do list, each item a concrete edit with a `→ verify:` check — the test to run, the behavior to observe, the expected output. Vague checks like "verify it works" don't count.
+6. Break the change into a short ordered to-do list, each item a concrete edit with a `→ verify:` check — the test to run, the behavior to observe, the expected output. Vague checks like "verify it works" don't count. Other sessions edit the same tree, so no check may expect a clean `git diff`: compare file hashes, or look only at this work's own files.
 
 ### 3.3 STOP 1: Present the Approach
 
@@ -116,16 +116,16 @@ Apply any changes and re-present until the user confirms. Then continue immediat
 
 The session may close while the user tests. If you have leftovers, save them in the new thread from Section 5.2, step 3, before you ask.
 
-**Smoke gate:** before asking the user to test, run the project's full test suite (or, if none exists, a broad smoke check covering the affected areas) once — not just the per-item `→ verify:` checks. This catches pre-existing or cross-change bugs that no single check covers. Fix and re-run anything caused by this change; anything already noted at the BASELINE GATE stays pre-existing and gets reported, not silently fixed or weakened away. Note the command run, the result, and any pre-existing failures still outstanding.
+<!-- include: smoke-gate -->
 
-When all implementation work is done and locally verified, explain specifically how to test — what commands to run, what to click, what to observe, what the expected outcome is. Name the request lines only the user can try (their device or account), and any not fully done, for them to accept; only a reply that names a line counts for it. Write that reply under the line on the to-do list, as `Tested` when it works or `Answer` when they accept a gap. Then ask:
+When all implementation work is done and locally verified, explain specifically how to test — what commands to run, what to click, what to observe, what the expected outcome is. Name the request lines only the user can try (their device or account), and any not fully done, for them to accept; only a reply that names a line counts for it. Write that reply under the line on the to-do list, as `Tested` when it works or `Answer` when they accept a gap. Then ask (if nothing is left for them to test, ask only for the go-ahead):
 
 <!-- include: ask-to-test -->
 
 ---
 
 ## 5.0 REVIEW AND FINALIZE
-**Runs autonomously once the user confirms.**
+**Runs autonomously once the user confirms, apart from the questions named in Section 1.0.**
 
 ### 5.1 Review
 
@@ -138,7 +138,8 @@ When all implementation work is done and locally verified, explain specifically 
 1. Run `git diff` and read every changed file — evaluate each across five axes:
    1. **Correctness** — does it do what was approved, handle edge cases, cover error paths?
    <!-- include: review-axes -->
-2. Run the relevant test suite or verification commands and read the output. **Check the check, not just its result.** A green result is not evidence of full coverage — confirm it ran in the same mode/scope the real pipeline uses (a single-file check is not the project-wide one; a hand-written approximation of a rule is not the rule itself) and against enough of the real data to matter. If a claim is "verified manually", confirm what subset was actually exercised.
+2. Run the relevant test suite or verification commands and read the output.
+   <!-- include: check-the-check -->
 3. Check for dead code introduced or orphaned by this change — unused functions, replaced components, unreferenced constants. List them explicitly as findings; do not delete without noting them. Also ask whether this change could replace or remove existing complexity (dead rules, duplicate checks, ceremony nothing reads), and list what it could as a finding.
 4. Mark each request line from Stop 1 or added later met (tried and fully seen, or confirmed by the user), partly met (only read, or awaiting the user's device) or not met (missing, broken, narrowed or done only in part), and confirm nothing outside the agreed scope was modified.
 5. Consider regressions: could any change break existing behavior?
@@ -146,6 +147,7 @@ When all implementation work is done and locally verified, explain specifically 
 7. After the review is done, run CodeRabbit review if available (`coderabbit review --agent --include-untracked`). Incorporate any findings.
    <!-- include: coderabbit -->
 8. Fix any blocking or major findings immediately. Re-run verification after each fix. Repeat until none remain.
+   <!-- include: open-decisions -->
 9. Report the review outcome to the user concisely: request lines partly or not met first, then files changed, findings (or "No findings"), fixes applied, test evidence with what each check actually covered, what's not verified (state this even when there are no findings), and a verdict (PASSED | BLOCKED).
 
 ### 5.2 Finalize
@@ -154,7 +156,7 @@ When all implementation work is done and locally verified, explain specifically 
 
 1. If `kamma/project.md` exists and the change altered something significant about the project, update it. If the file doesn't exist, don't create it.
 2. If `kamma/tech.md` exists and the change altered tools, constraints, or working assumptions, update it. If the file doesn't exist, don't create it.
-3. **Leftovers:** take your leftovers list and go back over this whole session: what was noticed, postponed, left untested, or mentioned by the user in passing, and is in no file? Give each item a place: done, dropped with the reason, saved in one new thread for all saved items, `kamma/threads/<YYYYMMDD>_<short name>_leftovers/` (`spec.md`: what is wrong, where, how sure you are, starting with `> **Not approved:** confirm with the user before you start.`; `plan.md`: one unticked `- [ ]` task per item with a `→ verify:` line; write both, because a thread without `plan.md` blocks code edits; add to the folder if it exists; name another live thread instead if it covers the item), or a GitHub issue if the user asks for one, after a privacy scan of its text. What you notice after this step goes into the same thread. Show the user the list, or say that you looked and found nothing.
+3. **Leftovers:** take your leftovers list and go back over this whole session: what was noticed, postponed, left untested, or mentioned by the user in passing, and is in no file? If an item needs only the user's decision, ask now instead of saving it. Give each item a place: done, dropped with the reason, saved in one new thread for all saved items, `kamma/threads/<YYYYMMDD>_<short name>_leftovers/` (`spec.md`: what is wrong, where, how sure you are, starting with `> **Not approved:** confirm with the user before you start.`; `plan.md`: one unticked `- [ ]` task per item with a `→ verify:` line; write both, because a thread without `plan.md` blocks code edits; add to the folder if it exists; name another live thread instead if it covers the item), or a GitHub issue if the user asks for one, after a privacy scan of its text. What you notice after this step goes into the same thread. Show the user the list, or say that you looked and found nothing.
 4. Announce that the change is complete.
 
 There is no thread directory to archive in the quick flow — nothing to copy or delete.
@@ -189,6 +191,8 @@ There is no thread directory to archive in the quick flow — nothing to copy or
 <!-- include: issue-ref -->
 - Bulleted list of only the files changed as part of this work — not every file in the working tree. Cross-check `git status --short` / `git diff --name-only` against what you actually changed and exclude unrelated changes. Sort alphabetically by full path (folder, then subfolder, then file). Never give a directory or wildcard in place of the explicit list.
 - **Verify the work is still there before listing it.** A concurrent session's commit, checkout, or reset can absorb or silently revert your changes. Confirm each listed change against the tree (`git status --short`, plus `git ls-files` for a tracking change) and re-check that any deletion actually landed (`git show --stat`). If something has been reverted or swept into another commit, say so plainly instead of listing it as done.
+- The list also holds the project docs and the leftovers thread that you wrote, unless git ignores them.
+- `git status` hides ignored files. Run `git check-ignore <paths>` on the changed files, say which ones will not be in the commit, and never force-add them.
 - Present all three:
   > **Commit message:** `<message>`
   > **Commit description:**

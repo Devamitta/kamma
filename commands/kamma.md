@@ -7,7 +7,7 @@ description: Plans, implements, reviews, and finalizes a thread in a single run 
 ## 1.0 PURPOSE
 You are an AI agent assistant for the Kamma spec-driven work framework. Your job is to take a thread from zero to done in a single run: plan it, implement it, review it, and finalize it.
 
-**There are exactly two stops in this flow.** Everything else runs autonomously.
+**There are exactly two stops in this flow.** Everything else runs autonomously, apart from questions about open decisions (before PASSED) and leftovers.
 
 1. **Present the plan** — show the spec and plan, wait for approval before implementing.
 2. **Ask the user to test** — after implementation, ask the user to test. If they confirm, proceed to review and finalize immediately. Only ask "Can I review and finalize?" after fixing reported issues.
@@ -50,7 +50,7 @@ Infer the thread type (feature, bug, chore, refactor) from the description. Don'
 
 <!-- include: model-note -->
 
-1. **VERIFY GATE — establish facts before assumptions.** Any concrete claim the spec will rely on (a count, a data format, a file's actual content, which code layer something lives in, which control consumes a value) must come from reading the real source — code, data, or a quick check — not from memory, a name match, or how the request framed it. If the spec depends on "every place X happens," run an exhaustive sweep (grep the literal string/pattern, not just the obvious call form, and include hidden paths) before writing the affected-files list — a partial sweep produces a spec that looks complete and isn't. State which facts were verified this way and which remain assumptions. For a rename or move, the sweep covers every referrer in the repo; consumers outside it (other repos, configs, CI, scheduled jobs, agent configs) cannot be grepped, so ask in the next question round, and update every referrer in the same change.
+1. **VERIFY GATE — establish facts before assumptions.** Any concrete claim the spec will rely on (a count, a data format, a file's actual content, which code layer something lives in, which control consumes a value) must come from reading the real source — code, data, or a quick check — not from memory, a name match, or how the request framed it. If the spec depends on "every place X happens," run an exhaustive sweep (grep the literal string/pattern, not just the obvious call form, and include hidden paths) before writing the affected-files list — a partial sweep produces a spec that looks complete and isn't. State which facts were verified this way and which remain assumptions. For a rename, move or removal, the sweep covers every referrer in the repo; consumers outside it (other repos, configs, CI, scheduled jobs, agent configs) cannot be grepped, so ask who uses it in the next question round, and update every referrer in the same change.
 
 2. Read `kamma/project.md` and `kamma/tech.md` if they exist. Fill gaps from the repo. Then, before drafting anything, identify your key assumptions — about scope, tech stack, affected files, and approach. If any assumption is uncertain and getting it wrong would change the spec significantly, surface it as a question. Batch all questions into a single round using the native question/input tool and wait. Fall back to a normal message only if no such tool is available. If everything can be confidently inferred and the thread is simple, skip the question round and proceed.
 
@@ -79,7 +79,7 @@ Infer the thread type (feature, bug, chore, refactor) from the description. Don'
 
    Assume a different agent with zero memory will execute this plan. Include: exact file paths when known, relevant code areas or docs to check, task ordering, expected outcomes, and constraints the executor must preserve. A fresh agent should be able to execute directly from `plan.md`.
 
-   **Every task must include a `→ verify:` line** stating the concrete check — the test to run, the behavior to observe, the expected output. Vague checks like "verify it works" don't count.
+   **Every task must include a `→ verify:` line** stating the concrete check — the test to run, the behavior to observe, the expected output. Vague checks like "verify it works" don't count. Other sessions edit the same tree, so no check may expect a clean `git diff`: compare file hashes, or look only at this work's own files.
 
    Example:
    ```
@@ -142,7 +142,7 @@ Apply any changes and re-present until the user confirms. Then continue immediat
 
 <!-- include: scope-rule -->
 
-1. Read `kamma/threads/<thread_id>/spec.md`, `plan.md`, and `handoff.md` (if it exists — context from a previous session).
+1. Read `kamma/threads/<thread_id>/spec.md`, `plan.md`, and `handoff.md` (if it exists — context from a previous session). It may be old: check it against git, the files and the other live threads before you act on it.
 2. Work through every unchecked task and sub-task in sequential order.
 3. For each task or sub-task:
    <!-- include: tier-tag -->
@@ -158,20 +158,20 @@ Apply any changes and re-present until the user confirms. Then continue immediat
 
 ### 4.1 STOP 2: Ask the User to Test
 
-**Smoke gate:** before asking the user to test, run the project's full test suite (or, if none exists, a broad smoke check covering the affected areas) once — not just the per-task `→ verify:` lines. This catches pre-existing or cross-task bugs that no single task's verify line covers. Fix and re-run anything caused by this thread's changes; anything already noted at the BASELINE GATE stays pre-existing and gets reported, not silently fixed or weakened away. Note the command run, the result, and any pre-existing failures still outstanding.
+<!-- include: smoke-gate -->
 
 Do this sweep before you ask for testing: the session may close while the user tests.
 
 <!-- include: leftovers-sweep -->
 
-When all implementation work is done and locally verified, explain specifically how to test — what commands to run, what to click, what to observe, what the expected outcome is. Name the request lines only the user can try (their device or account), and any not fully done, for them to accept; only a reply that names a line counts for it. Write that reply under the line in `spec.md`: `Tested (user, <date>): "…"` when it works, or `Answer (user, <date>): "…"` when they accept a gap. Then ask:
+When all implementation work is done and locally verified, explain specifically how to test — what commands to run, what to click, what to observe, what the expected outcome is. Name the request lines only the user can try (their device or account), and any not fully done, for them to accept; only a reply that names a line counts for it. Write that reply under the line in `spec.md`: `Tested (user, <date>): "…"` when it works, or `Answer (user, <date>): "…"` when they accept a gap. Then ask (if nothing is left for them to test, ask only for the go-ahead):
 
 <!-- include: ask-to-test -->
 
 ---
 
 ## 5.0 REVIEW AND FINALIZE
-**Runs autonomously once the user confirms.**
+**Runs autonomously once the user confirms, apart from the questions named in Section 1.0.**
 
 ### 5.1 Review
 
@@ -185,7 +185,8 @@ When all implementation work is done and locally verified, explain specifically 
 2. Run `git diff` and read every changed file relevant to the thread — evaluate each across five axes:
    1. **Correctness** — does it match the spec, handle edge cases, cover error paths?
    <!-- include: review-axes -->
-3. Run the relevant test suite or verification commands and read the output. **Check the check, not just its result.** A green result is not evidence of full coverage — confirm it ran in the same mode/scope the real pipeline uses (a single-file check is not the project-wide one; a hand-written approximation of a rule is not the rule itself) and against enough of the real data to matter. If a claim is "verified manually", confirm what subset was actually exercised — a manual pass that happens to skip the only affected rows is not a pass.
+3. Run the relevant test suite or verification commands and read the output.
+   <!-- include: check-the-check -->
 4. Check for dead code introduced or orphaned by this thread — unused functions, replaced components, unreferenced constants. List them explicitly as findings; do not delete without noting them. Also ask whether this change could replace or remove existing complexity (dead rules, duplicate checks, ceremony nothing reads), and list what it could as a finding.
 5. For each of the following, read the relevant code and report what you found — don't skip any:
    - **Request and spec coverage:** mark each request line in `spec.md` met (tried with the repo's own tools and fully seen, or confirmed in a `Tested` line under it), partly met (only read, stub-accepted, or awaiting the user's device) or not met (missing, broken, narrowed or done only in part). No request lines (older thread): say so under Not Verified; never add them now.
@@ -198,6 +199,7 @@ When all implementation work is done and locally verified, explain specifically 
 7. After the agent review is done, run CodeRabbit review if available (`coderabbit review --agent --include-untracked`). Incorporate any findings.
    <!-- include: coderabbit -->
 8. Fix any blocking or major findings immediately. Re-run verification after each fix. Repeat until none remain.
+   <!-- include: open-decisions -->
 9. Make sure `plan.md` reflects the actual state of the work.
 10. Then write `kamma/threads/<thread_id>/review.md` with the following sections:
 
@@ -244,11 +246,9 @@ When all implementation work is done and locally verified, explain specifically 
 
 1. If `kamma/project.md` exists and the thread changed something significant about the project, update it. If the file doesn't exist, don't create it.
 2. If `kamma/tech.md` exists and the thread changed tools, constraints, or working assumptions, update it. If the file doesn't exist, don't create it.
-3. Ensure `kamma/archive/` exists.
-4. Copy `kamma/threads/<thread_id>/` to `kamma/archive/<thread_id>/`. If that path exists, pick a unique variant. Never create an `archive/` directory under `kamma/threads/` — that path is reserved for live threads.
-5. Delete `kamma/threads/<thread_id>/` and all its contents.
-6. If `kamma/threads.md` exists, delete it — legacy file.
-7. Announce that the thread is complete, naming first every request line partly or not met.
+3. Archive the thread:
+   <!-- include: archive-thread -->
+4. Announce that the thread is complete, naming first every request line partly or not met.
 
 ### 5.3 GitHub Issue and Commit
 
@@ -262,7 +262,7 @@ When all implementation work is done and locally verified, explain specifically 
 
 1. Extract the issue number.
 2. Summarize the fix in 2–4 sentences: what the issue was, what changed, how it was verified. Say what is still left.
-3. Tell the Claude Code spec gate that finalize is posting. The thread is already deleted, and with no thread the gate denies `gh` writes. Run it as its own command before the post, never chained with it, because the gate checks a command before it runs. Give it the issue number. The marker lasts 5 minutes, covers only the comment and the close on that issue, and does nothing where the hook is not installed:
+3. Tell the Claude Code spec gate that finalize is posting. The thread is already archived, and with no thread the gate denies `gh` writes. Run it as its own command before the post, never chained with it, because the gate checks a command before it runs. Give it the issue number. The marker lasts 5 minutes, covers only the comment and the close on that issue, and does nothing where the hook is not installed:
    ```bash
    [ -f ~/.claude/hooks/kamma_gate.py ] && python3 ~/.claude/hooks/kamma_gate.py finalize-on <number> || true
    ```
@@ -271,7 +271,7 @@ When all implementation work is done and locally verified, explain specifically 
 
 <!-- include: commit-message -->
 <!-- include: issue-ref -->
-- Bulleted list of only the files changed as part of this thread's work — not every file in the working tree. Cross-check `git status --short` / `git diff --name-only` against the thread's `plan.md` tasks and exclude unrelated changes. Sort alphabetically by full path (folder, then subfolder, then file). Never give a directory or wildcard in place of the explicit list.
+- Bulleted list of only the files changed as part of this thread's work — not every file in the working tree. Cross-check `git status --short` / `git diff --name-only` against the thread's `plan.md` tasks, the Files Changed in `review.md` and the links changed when archiving, and exclude unrelated changes. Sort alphabetically by full path (folder, then subfolder, then file). Never give a directory or wildcard in place of the explicit list.
 <!-- include: files-changed -->
 
 <!-- include: pr-permit -->

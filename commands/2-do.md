@@ -45,7 +45,7 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 2. **Load thread files:**
    - `kamma/threads/<thread_id>/plan.md`
    - `kamma/threads/<thread_id>/spec.md`
-   - `kamma/threads/<thread_id>/handoff.md` (if it exists — context from a previous session)
+   - `kamma/threads/<thread_id>/handoff.md` (if it exists — context from a previous session). It may be old: check it against git, the files and the other live threads before you act on it.
    - `kamma/workflow.md`
    - If a line in `spec.md` starts with `> **Not approved:**`, show its tasks and wait for the user to confirm them. Then remove that line.
    - If the thread references a GitHub issue, keep that number visible and unchanged throughout.
@@ -80,7 +80,10 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 
 6. **Hand off for review:**
    - After all tasks are done and locally verified, don't mark the thread fully complete yet.
-   - **Smoke gate:** run the project's full test suite (or, if none exists, a broad smoke check covering the affected areas) once — not just the per-task `→ verify:` lines. This catches pre-existing or cross-task bugs that no single task's verify line covers. Fix and re-run anything caused by this thread's changes; anything already noted at the BASELINE GATE stays pre-existing and gets reported, not silently fixed or weakened away. Note the command run, the result, and any pre-existing failures still outstanding.
+   - Before you ask for testing:
+
+     <!-- include: smoke-gate -->
+
    - Sweep before you ask for testing: the user may close the session.
 
      <!-- include: leftovers-sweep -->

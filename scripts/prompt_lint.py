@@ -14,14 +14,14 @@ SIZE_LIMITS = {
     "1-plan": 12500,
     "2-do": 13000,
     "3-review": 14500,
-    "4-finalize": 17000,
+    "4-finalize": 18500,
     "eval": 10000,
     "handoff": 3000,
-    "improve": 12500,
+    "improve": 16500,
     "kamma": 42000,
     "loop": 5500,
     "quick": 33000,
-    "SKILL": 15000,
+    "SKILL": 16000,
 }
 
 

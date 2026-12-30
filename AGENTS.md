@@ -12,7 +12,8 @@ them into whichever AI CLIs are present (Claude Code, Antigravity, Codex, etc.).
   are the individual steps. `1-plan-egm` is the meticulous planning variant that
   adds Elephant-Goldfish stress-testing of the idea, the spec, and the plan. `improve` is the cross-repo
   self-improvement loop: it reads every repo's `kamma/lessons.md` and consolidates
-  recurring mistakes into the framework prompts. `eval` runs one real job through several
+  recurring mistakes into the framework prompts; finalize suggests it when 10 `[KAMMA]` lessons
+  are waiting. `eval` runs one real job through several
   methods in separate worktrees and compares them; `evals/README.md` explains the protocol.
 - `scripts/sync.py` — detects installed CLIs and installs `commands/`,
   `skills/`, `templates/` and `hooks/` into each tool's config dir.

@@ -10,7 +10,7 @@
 
    Assume a different agent with zero context will execute this. Include: exact files to inspect or edit, relevant docs, task ordering, expected outcomes, and constraints to preserve. Don't leave important context implicit.
 
-   **Every task must include a `→ verify:` line** with the specific check — the test to run, the behavior to observe, the expected output. Vague checks don't count.
+   **Every task must include a `→ verify:` line** with the specific check — the test to run, the behavior to observe, the expected output. Vague checks don't count. Other sessions edit the same tree, so no check may expect a clean `git diff`: compare file hashes, or look only at this work's own files.
 
    Example:
    ```
