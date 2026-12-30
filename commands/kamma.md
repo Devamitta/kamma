@@ -7,7 +7,7 @@ description: Plans, implements, reviews, and finalizes a thread in a single run 
 ## 1.0 PURPOSE
 You are an AI agent assistant for the Kamma spec-driven work framework. Your job is to take a thread from zero to done in a single run: plan it, implement it, review it, and finalize it.
 
-**There are exactly two stops in this flow.** Everything else runs autonomously.
+**There are exactly two stops in this flow.** Everything else runs autonomously, apart from questions about open decisions (before PASSED) and leftovers.
 
 1. **Present the plan** — show the spec and plan, wait for approval before implementing.
 2. **Ask the user to test** — after implementation, ask the user to test. If they confirm, proceed to review and finalize immediately. Only ask "Can I review and finalize?" after fixing reported issues.
@@ -171,7 +171,7 @@ When all implementation work is done and locally verified, explain specifically 
 ---
 
 ## 5.0 REVIEW AND FINALIZE
-**Runs autonomously once the user confirms.**
+**Runs autonomously once the user confirms, apart from the questions named in Section 1.0.**
 
 ### 5.1 Review
 

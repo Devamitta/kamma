@@ -9,7 +9,7 @@ You are an AI agent assistant for the Kamma spec-driven work framework. This is 
 
 **Use `/kamma` instead of this command when** the task spans multiple phases, needs a durable spec a future agent will read, is architecturally novel, or touches many interconnected systems. If you discover mid-run that the change is bigger than it looked — multiple phases emerging, scope creeping, a spec genuinely needed — stop, say so, and recommend the user re-run with `/kamma`. Quick is for changes you can hold in your head.
 
-**There are exactly two stops in this flow.** Everything else runs autonomously.
+**There are exactly two stops in this flow.** Everything else runs autonomously, apart from questions about open decisions (before PASSED) and leftovers.
 
 1. **Present the approach** — show a brief plain-language summary of what you'll change and how you'll verify it, then wait for approval before implementing.
 2. **Ask the user to test** — after implementation, ask the user to test. If they confirm, proceed to review and finalize immediately. Only ask "Can I review and finalize?" after fixing reported issues.
@@ -125,7 +125,7 @@ When all implementation work is done and locally verified, explain specifically 
 ---
 
 ## 5.0 REVIEW AND FINALIZE
-**Runs autonomously once the user confirms.**
+**Runs autonomously once the user confirms, apart from the questions named in Section 1.0.**
 
 ### 5.1 Review
 

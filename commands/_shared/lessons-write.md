@@ -1,4 +1,4 @@
-3. Read the full `kamma/lessons.md` and skip what it already says, unless the problem came back after a fix. Append each other observation as a one-liner (create the file if needed):
+3. Append each observation to `kamma/lessons.md` as a one-liner (create the file if needed), also when it repeats an older line, because `/kamma:improve` counts repeats:
    ```
    - YYYY-MM-DD [TAG] Short description of what happened
    ```
@@ -6,7 +6,7 @@
 
    If the lesson is about kamma itself, write `- YYYY-MM-DD [TAG] [KAMMA] <prompt>: <problem>, <change wanted>` and skip steps 4 to 6 for it. Then count the ones in all repos since the last improve run:
    ```bash
-   find "$HOME" -maxdepth 6 \( -name '.?*' -o -name Library -o -name node_modules \) -prune -o -type f \( -path '*/kamma/lessons.md' -o -path '*/kamma/improve.md' \) -exec grep -h '' {} + | awk '/^Last run: /{if($3>d)d=$3} /^- .*\[KAMMA\]/{a[++n]=$2} END{for(i=1;i<=n;i++)if(a[i]>d)c++;print c+0}'
+   find "$HOME" -maxdepth 6 \( -name '.?*' -o -name Library -o -name node_modules \) -prune -o -type f \( -path '*/kamma/lessons.md' -o -path '*/kamma/improve.md' \) -exec grep -h '' {} + | awk '/^Last run: /{if($3>d)d=$3} /^- [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] .*\[KAMMA\]/{a[++n]=$2} END{for(i=1;i<=n;i++)if(a[i]>d)c++;print c+0}'
    ```
    At 10 or more, print one line: "<N> suggestions for kamma are waiting, run `/kamma:improve` when you like." Do not wait for an answer or start it yourself.
 4. Classify each lesson you just added that suggests a lasting improvement:
