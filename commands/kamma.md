@@ -164,6 +164,8 @@ Do this sweep before you ask for testing: the session may close while the user t
 
 <!-- include: leftovers-sweep -->
 
+<!-- include: leftovers-ask -->
+
 When all implementation work is done and locally verified, explain specifically how to test — what commands to run, what to click, what to observe, what the expected outcome is. Name the request lines only the user can try (their device or account), and any not fully done, for them to accept; only a reply that names a line counts for it. Write that reply under the line in `spec.md`: `Tested (user, <date>): "…"` when it works, or `Answer (user, <date>): "…"` when they accept a gap. Then ask (if nothing is left for them to test, ask only for the go-ahead):
 
 <!-- include: ask-to-test -->
@@ -240,7 +242,7 @@ When all implementation work is done and locally verified, explain specifically 
 
 ### 5.2 Finalize
 
-**COMPLETION GATE — once review passes, finalize runs to the end.** Sections 5.2 through 5.4 are all mandatory, not a menu: stopping after the project-docs update and skipping the archive, GitHub, or reflect/lessons steps is an *incomplete* finalize. Ticking the `plan.md` "Finalize" checkbox — or writing a summary that calls the thread done — is **not** executing these steps; finish 5.2 through 5.4 first. If a step doesn't apply (e.g. no GitHub issue is referenced), say so explicitly rather than skipping it silently.
+**COMPLETION GATE — once review passes, finalize runs to the end.** Sections 5.2 through 5.4 are all mandatory, not a menu: stopping after the project-docs update and skipping the archive, GitHub, or reflect/lessons steps is an *incomplete* finalize. Ticking the `plan.md` "Finalize" checkbox — or writing a summary that calls the thread done — is **not** executing these steps; finish 5.2 through 5.4 first. If a step doesn't apply (e.g. no GitHub issue is referenced), say so explicitly rather than skipping it silently. **Exception:** stop and wait at the leftovers gate while it has open items. That is required, not an incomplete finalize.
 
 <!-- include: leftovers-gate -->
 

@@ -7,7 +7,7 @@ You are an AI agent assistant for the Kamma spec-driven work framework. Your job
 
 <!-- include: tool-failure -->
 
-**COMPLETION GATE — finalize runs to the end once started.** Sections 3.0 through 6.0 are all mandatory steps, not a menu: doing the project-docs update but skipping the archive, GitHub, or reflect/lessons steps is an *incomplete* finalize. Marking a `plan.md` "Finalize" checkbox — or writing a wrap-up summary that calls the thread done — is **not** the same as executing these sections; the box may only be ticked after every section below has actually run. If a section legitimately doesn't apply (e.g. no GitHub issue is referenced), say so explicitly and move on — never skip a section silently. **Don't interleave.** Once this sequence has started, run it to completion before starting anything else — a new thread, a follow-up idea, or any other work. Losing focus mid-sequence and drifting into new work is not a valid stopping point; finish 3.0 through 6.0 first.
+**COMPLETION GATE — finalize runs to the end once started.** Sections 3.0 through 6.0 are all mandatory steps, not a menu: doing the project-docs update but skipping the archive, GitHub, or reflect/lessons steps is an *incomplete* finalize. Marking a `plan.md` "Finalize" checkbox — or writing a wrap-up summary that calls the thread done — is **not** the same as executing these sections; the box may only be ticked after every section below has actually run. If a section legitimately doesn't apply (e.g. no GitHub issue is referenced), say so explicitly and move on — never skip a section silently. **Exception:** stop and wait at the leftovers gate while it has open items. That is required, not an incomplete finalize. **Don't interleave.** Once this sequence has started, run it to completion before starting anything else — a new thread, a follow-up idea, or any other work. Losing focus mid-sequence and drifting into new work is not a valid stopping point; finish 3.0 through 6.0 first.
 
 **This file is the procedure — follow it, don't ask for it.** The steps below already answer "how do I finalize" (archive, then GitHub if applicable, then a suggested commit message, then reflect/lessons). Don't stop to ask the user which steps to run or what finalizing looks like; read this file and execute it.
 
@@ -43,9 +43,9 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 
 2. Read the detailed content from `review.md` — specifically the Files Changed, Findings, Fixes Applied, Test Evidence, and Not Verified sections. Use this context (along with `spec.md`) to build the wrap-up summary instead of re-running checks or relying only on the spec.
 
-3. Announce that the thread is complete.
+3. Summarize: first every request line partly or not met (from Not Verified), then thread objective, files changed, findings and fixes (from review.md), test evidence, and final verdict.
 
-4. Summarize: first every request line partly or not met (from Not Verified), then thread objective, files changed, findings and fixes (from review.md), test evidence, and final verdict.
+<!-- include: leftovers-gate -->
 
 ---
 
@@ -63,11 +63,9 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 
 ## 5.0 CLEAN UP THE THREAD
 
-<!-- include: leftovers-gate -->
-
 1. Archive the thread:
    <!-- include: archive-thread -->
-2. Report where the thread was archived.
+2. Announce that the thread is complete, and report where it was archived.
 
 ---
 

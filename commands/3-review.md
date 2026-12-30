@@ -111,7 +111,7 @@ Severity definitions:
 - `blocking` — broken functionality, data loss, security hole, or a request line not met with no `Answer` accepting it. Must fix before finalizing; for a request line, build it or ask the user and record their answer.
 - `major` — significant correctness or architecture issue. Must fix before finalizing.
 - `minor` — worth fixing but not critical. Fix unless explicitly deferred.
-- `nit` — style or preference. May be skipped.
+- `nit` — style or preference. May be skipped, but list it: the user decides.
 
 1. For each finding:
    - Severity: `blocking`, `major`, `minor`, `nit`
@@ -134,7 +134,7 @@ Severity definitions:
 ## 7.0 FIX WHAT NEEDS FIXING
 
 1. Blocking and major findings must be fixed before the thread can be considered complete.
-2. Minor issues should also be fixed unless the user explicitly defers them.
+2. Minor issues should also be fixed unless the user explicitly defers them. List every finding you leave unfixed, nits too, each with one suggestion, so the user can decide before finalize. Write each answer next to its finding in `review.md`.
 3. After fixes, rerun the relevant verification and update the review conclusion.
 4. Don't declare review-complete while unresolved blocking findings remain.
    <!-- include: open-decisions -->

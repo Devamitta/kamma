@@ -18,9 +18,9 @@ SIZE_LIMITS = {
     "eval": 10000,
     "handoff": 3000,
     "improve": 16500,
-    "kamma": 42000,
+    "kamma": 43500,
     "loop": 5500,
-    "quick": 33000,
+    "quick": 34000,
     "SKILL": 16000,
 }
 

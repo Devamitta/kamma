@@ -89,6 +89,9 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
      <!-- include: leftovers-sweep -->
 
    - Ask the user to test and wait for confirmation. Name the request lines only they can try (their device or account), and any not fully done, for them to accept; only a reply that names a line counts for it. Write that reply under the line in `spec.md`: `Tested (user, <date>): "…"` when it works, or `Answer (user, <date>): "…"` when they accept a gap.
+
+     <!-- include: leftovers-ask -->
+
    - Add anything the user mentioned while testing to `## Leftovers`.
    - Once confirmed: "Testing confirmed. Run `/kamma:3-review` to review this thread. For best results, run it in a fresh session."
    - The thread should only move to completion after review findings are addressed.

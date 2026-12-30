@@ -77,15 +77,15 @@ Every tool gets two names. `kamma` is the full single-run cycle. `kamma-rules` i
 2. `/kamma:1-plan` — create a thread spec and implementation plan
 3. `/kamma:2-do` — implement until ready for review
 4. `/kamma:3-review` — review, ideally in a fresh session or different tool
-5. `/kamma:4-finalize` — mark complete, update docs, clean up
+5. `/kamma:4-finalize` — update docs, clean up, mark complete
 
 ### /kamma
 
-`/kamma` runs the full cycle in a single session. It stops twice: to confirm the plan, and to ask you to test. If testing passes, it reviews and finalizes automatically.
+`/kamma` runs the full cycle in a single session. It stops twice: to confirm the plan, and to ask you to test (plus a question when a decision or a leftover is open). If testing passes, it reviews and finalizes automatically.
 
 ### /kamma:quick
 
-`/kamma:quick` is the lightweight sibling for small, self-contained changes. It runs the same single session with the same two stops, review, detailed commit message, and reflect step — but skips the `spec.md`/`plan.md` files and thread directory. Reach for it when the change fits in your head; use `/kamma` when it needs a durable spec or spans multiple phases.
+`/kamma:quick` is the lightweight sibling for small, self-contained changes. It runs the same single session with the same two stops (plus a question when a decision or a leftover is open), review, detailed commit message, and reflect step — but skips the `spec.md`/`plan.md` files and thread directory. Reach for it when the change fits in your head; use `/kamma` when it needs a durable spec or spans multiple phases.
 
 ### Loop threads
 

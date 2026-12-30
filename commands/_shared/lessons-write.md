@@ -12,7 +12,7 @@
 4. Classify each lesson you just added that suggests a lasting improvement:
    - `local`: specific to this repo
    - `global`: useful across projects
-5. Write to the right target:
+5. Write to the right target. If the rule is already there, sharpen it instead of adding it again:
    - **Local** → repo root instruction file (`AGENTS.md` > `AGENT.md` > `CLAUDE.md`; create `AGENTS.md` if none exist)
    - **Global** → the first that exists:
      1. `~/.agents/AGENTS.md`

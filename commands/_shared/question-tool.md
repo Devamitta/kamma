@@ -7,3 +7,4 @@
   2. `request_user_input`
 - Only fall back to a plain message if the tool call actually fails or throws an error. Do not assume the tool is unavailable — try it first.
 - Asking in markdown when a native tool is available is a violation of this rule.
+- Exception: the message that asks for testing and the leftovers list are plain messages.
