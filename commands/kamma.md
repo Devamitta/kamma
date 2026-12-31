@@ -46,6 +46,8 @@ If the work is tied to a GitHub issue, ask for or preserve the issue number and 
 
 Infer the thread type (feature, bug, chore, refactor) from the description. Don't ask.
 
+<!-- include: drafts -->
+
 ### 3.2 Generate Spec and Plan
 
 <!-- include: model-note -->

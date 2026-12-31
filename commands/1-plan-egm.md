@@ -133,6 +133,8 @@ The plan's `## Model Strategy` table (section 2.6) is always generated — say s
 3. If the work is tied to a GitHub issue, ask for or preserve the issue number and include it in the thread description.
 4. Infer the thread type from the description. Don't ask.
 
+<!-- include: drafts -->
+
 ### 2.2 Anchor the Hypothesis
 
 **Model note (planning):** Planning is best done on the strongest reasoning model available — Claude Code: **Opus**; Antigravity: **Gemini Pro**; Codex: the top reasoning model; otherwise your strongest model. State this as one line to the user at the start of planning. If the owner has no access to the strong variant or doesn't switch, proceed on whatever model is running — never block, never refuse, never ask via the question tool.

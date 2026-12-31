@@ -46,7 +46,9 @@ Automatically apply this skill when:
 
 **Drift gate — keep `spec.md` and `plan.md` in sync with reality, always.** The instant implementation diverges from `spec.md` or `plan.md` — a wrong assumption, a different approach, a different set of files, reordered or dropped tasks — update the relevant file immediately, before continuing. The same applies to any follow-up change the user requests mid-thread: record it right away, not at wrap-up. Never leave `plan.md` with `[x]` tasks that no longer match what was built. Never edit request lines; append a new ask from the user as the next quoted line. If it replaces a line, add an `Answer` under that line.
 
-**Leftovers — nothing stays only in the chat.** Write each thing you notice but do not deal with under `## Leftovers` in the thread's `plan.md` (a loop: `handoff.md`; `/kamma:quick`: a list below its to-do list), as a plain bullet, never a checkbox. You propose, the user decides: list the items with one suggestion each when you ask for testing, and again at finalize for any without an answer. Suggest fixing what belongs to the thread; suggest saving (a new leftovers thread with both `spec.md` and `plan.md`, or a GitHub issue) or dropping the rest. Until each item has an answer, do not archive or call the thread finished. A leftovers thread is unapproved until the user confirms it: a line in its `spec.md` starts with `> **Not approved:**`. Review and handoff skip it, and `/kamma:2-do` takes approved threads first, unless the user names it.
+**Leftovers — nothing stays only in the chat.** Write each thing you notice but do not deal with under `## Leftovers` in the thread's `plan.md` (a loop: `handoff.md`; `/kamma:quick`: a list below its to-do list), as a plain bullet, never a checkbox. You propose, the user decides: list the items with one suggestion each when you ask for testing, and again at finalize for any without an answer. What belongs to the thread is settled in the thread: suggest fixing or testing it. Suggest a draft in `kamma/drafts/` only for separate work that needs its own planning, and a small fix or dropping for the rest. Until each item has an answer, do not archive or call the thread finished. An older leftovers thread is unapproved until the user confirms it: a line in its `spec.md` starts with `> **Not approved:**`. Review and handoff skip it, and `/kamma:2-do` takes approved threads first, unless the user names it.
+
+**Drafts — keep an idea for later.** When the user asks to write a draft or keep an idea for later, write `kamma/drafts/<short-name>.md`: a title, the need and idea, where it came from, what is not checked, and what it waits for. Add to a draft on the same topic. Leave out private data and what you don't know. If git ignores the file, say so. Then stop: no plan, no code.
 
 **An issue stays open until all of it is done.** Always post the summary comment, with what is still left. Close the issue, or write `closes #N` in the commit message, only if nothing else is left: no other part, no test, no deploy, and for a direct close, no commit. Otherwise write `ref #N`.
 
@@ -90,6 +92,7 @@ Read and follow `kamma/workflow.md` for the full task flow. It is the single sou
 - `/kamma:eval` - Run one real job through several Kamma methods in clean worktrees and compare the results (`collect <task id>` gathers them afterwards)
 - `/kamma` - Plan, implement, review, and finalize a thread in a single run (no prior setup required)
 - `/kamma:quick` - Same single run for a small change, with full review/commit/reflect rigor but no spec, plan, or thread directory
+- `/kamma:draft` - Save an idea that is not ready to plan in `kamma/drafts/`
 
 ## Loop Threads
 
