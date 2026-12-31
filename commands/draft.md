@@ -21,6 +21,7 @@ You are an AI agent assistant for the Kamma spec-driven work framework. Your job
    # <title>
 
    - **Need and idea:** <the problem, and the idea for solving it>
+   - **Must stay true:** <what the change must not break, and why it is there>
    - **Where it came from:** <date, and the thread, issue or talk>
    - **Not checked:** <claims nobody has verified>
    - **Waits for:** <what must happen before it can be planned>
