@@ -19,7 +19,7 @@ from pathlib import Path
 
 LOOP_MARKER = "> **Thread type:** Loop (standing thread)"
 
-# Finalize writes this line into a leftovers thread. It must start a line, since
+# Older finalize runs wrote this line into leftovers threads. It must start a line, since
 # a spec about the marker itself mentions it in running text.
 UNAPPROVED_MARKER = re.compile(
     r"^[ \t]*>[ \t]*\*\*not approved:\*\*", re.MULTILINE | re.IGNORECASE
@@ -541,8 +541,8 @@ def spec_gate() -> None:
             return
 
         # The 2026-09-14 incident changed 213 GitHub issues with no thread at
-        # all. A thread nobody approved is no better: finalize makes leftovers
-        # threads itself, so one must not unlock every write.
+        # all. A thread nobody approved is no better: older finalize runs made leftovers
+        # threads, so one must not unlock every write.
         if all(is_unapproved_thread(d) for d in thread_dirs):
             reason = (
                 "Kamma spec gate: this repo has no approved thread, and this shell "

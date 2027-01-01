@@ -20,11 +20,11 @@ Verify `kamma/project.md`, `kamma/tech.md`, and `kamma/workflow.md` exist. If an
 1. Check if the user provided a thread name as an argument.
 
 2. List all directories in `kamma/threads/`. For each, read `spec.md` for the description and `plan.md` to check progress (look for `[ ]` or `[~]` tasks).
-   - If no threads exist: "No active threads found. Create one with `/kamma:1-plan`." Then stop.
+   - If no threads exist: "No active threads found. Create one with `/kamma:1-plan`." List the titles of any drafts in `kamma/drafts/`, then stop.
 
 3. **Select:**
    - **If a name was provided:** Case-insensitive match against directory names and spec descriptions. Confirm if unique. If ambiguous, list the options.
-   - **If no name:** Pick the first thread with incomplete tasks. Take an unapproved thread (a line in its `spec.md` starts with `> **Not approved:**`) only if no approved one is left. Announce: "Automatically selecting the next incomplete thread: '<description>'." If all threads are complete, say so and suggest the next step.
+   - **If no name:** Pick the first thread with incomplete tasks. Take an unapproved thread (a line in its `spec.md` starts with `> **Not approved:**`) only if no approved one is left. Announce: "Automatically selecting the next incomplete thread: '<description>'." If all threads are complete, say so, list any drafts the same way, and suggest the next step.
 
 ---
 

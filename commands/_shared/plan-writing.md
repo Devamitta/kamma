@@ -22,4 +22,6 @@
 
    The plan structure must follow `kamma/workflow.md`. Add an automatic verification task at the end of each phase — no manual user approval gates mid-plan.
 
+   Work that comes after this thread (a later measurement, a text to post) gets a task that writes its own draft.
+
    If tied to a GitHub issue, include the same reference near the top.

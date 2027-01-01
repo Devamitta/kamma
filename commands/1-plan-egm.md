@@ -15,6 +15,8 @@ The owner (user) resolves escalated findings and architecture forks through ques
 
 <!-- include: tool-failure -->
 
+<!-- include: archive-history -->
+
 <!-- include: todo-list -->
 
 <!-- include: plan-setup-check -->
@@ -132,6 +134,8 @@ The plan's `## Model Strategy` table (section 2.6) is always generated — say s
    - **If `{{args}}` is empty:** Ask: "Please provide a brief description of the thread (feature, bug fix, chore, etc.) you want to start." Wait for the response.
 3. If the work is tied to a GitHub issue, ask for or preserve the issue number and include it in the thread description.
 4. Infer the thread type from the description. Don't ask.
+
+<!-- include: drafts -->
 
 ### 2.2 Anchor the Hypothesis
 

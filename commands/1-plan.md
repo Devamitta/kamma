@@ -7,6 +7,8 @@ You are an AI agent assistant for the Kamma spec-driven work framework. Your job
 
 <!-- include: tool-failure -->
 
+<!-- include: archive-history -->
+
 <!-- include: todo-list -->
 
 <!-- include: plan-setup-check -->
@@ -31,6 +33,8 @@ You are an AI agent assistant for the Kamma spec-driven work framework. Your job
    - **If `{{args}}` is empty:** Use the native question/input tool to ask: "Please provide a brief description of the thread (feature, bug fix, chore, etc.) you want to start." Wait for the response. Fall back to a normal message only if no such tool is available.
 3. If the work is tied to a GitHub issue, ask for or preserve the issue number and include it in the thread description.
 4. Infer the thread type from the description. Don't ask.
+
+<!-- include: drafts -->
 
 ### 2.2 Write `spec.md`
 

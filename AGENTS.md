@@ -7,7 +7,8 @@ them into whichever AI CLIs are present (Claude Code, Antigravity, Codex, etc.).
 ## Repo layout
 
 - `commands/` — the source of truth for the prompts. `kamma.md` is the full single-run
-  cycle and `quick` is the same run without spec or plan files; `0-setup`,
+  cycle and `quick` is the same run without spec or plan files; `draft` saves an idea
+  in `kamma/drafts/` for a later thread; `0-setup`,
   `1-plan`, `1-plan-egm`, `loop`, `2-do`, `3-review`, `4-finalize`, `handoff`, `improve`, and `eval`
   are the individual steps. `1-plan-egm` is the meticulous planning variant that
   adds Elephant-Goldfish stress-testing of the idea, the spec, and the plan. `improve` is the cross-repo

@@ -57,6 +57,7 @@ Every tool gets two names. `kamma` is the full single-run cycle. `kamma-rules` i
 |---------|-------------|
 | `/kamma` | Plan, do, review, and finalize a thread in a single run |
 | `/kamma:quick` | Same single run for a small change — no spec or plan files |
+| `/kamma:draft` | Save an idea that is not ready to plan as a short draft in `kamma/drafts/` |
 | `/kamma:0-setup` | Scaffold a project with project.md, tech.md, workflow.md |
 | `/kamma:1-plan` | Create a new thread (feature, bug fix, chore) with spec + plan |
 | `/kamma:1-plan-egm` | Create a new thread with Elephant-Goldfish stress-testing — Goldfish reviewers attack the idea, the spec, and the plan (meticulous variant of 1-plan) |
@@ -86,6 +87,10 @@ Every tool gets two names. `kamma` is the full single-run cycle. `kamma-rules` i
 ### /kamma:quick
 
 `/kamma:quick` is the lightweight sibling for small, self-contained changes. It runs the same single session with the same two stops (plus a question when a decision or a leftover is open), review, detailed commit message, and reflect step — but skips the `spec.md`/`plan.md` files and thread directory. Reach for it when the change fits in your head; use `/kamma` when it needs a durable spec or spans multiple phases.
+
+### Drafts
+
+A draft keeps an idea that is not ready to plan, in `kamma/drafts/`. Run `/kamma:draft <idea>`, or just ask to "write a draft for now". Planning checks the folder, and removes a draft once it is planned. Leftovers that are separate work go there too. So does work that comes after a thread: the archive is history only. The folder is meant to be in git.
 
 ### Loop threads
 

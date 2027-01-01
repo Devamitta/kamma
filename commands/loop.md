@@ -24,6 +24,8 @@ You are an AI agent assistant for the Kamma spec-driven work framework. Your job
    - **If `{{args}}` is empty:** Use the native question/input tool to ask: "Please provide a brief description of the work loop (e.g., 'Exporter analysis', 'Bug triage', 'Log monitoring') you want to start." Wait for the response.
 2. If the work is tied to a GitHub issue, ask for or preserve the issue number.
 
+<!-- include: drafts -->
+
 ### 2.2 Write `spec.md`
 
 1. **Surface assumptions and define the loop domain.** Use the native question/input tool to ask the following questions (batch them):
