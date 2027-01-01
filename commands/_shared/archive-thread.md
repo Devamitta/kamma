@@ -1,4 +1,4 @@
-- **STOP — history only.** Before the move, read the thread's files and ask of each part: "Will anyone need this to do work?" If yes, move that part to `kamma/drafts/` or another live file first, and point every link there. If in doubt, it is not history.
+- **STOP — history only.** Before the move, read the thread's files and ask of each part: "Will anyone need this to do work?" If yes, ask the user unless they have already decided on it, then move that part to `kamma/drafts/` or another live file first, and point every link there. If in doubt, it is not history.
 - If `kamma/archive/<thread_id>` exists, pick a unique name first: `mv` would put the thread inside it.
 - **Find what names this folder before you move it.** Run both from the repo root:
   ```bash

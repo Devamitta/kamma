@@ -50,7 +50,7 @@ Automatically apply this skill when:
 
 **GOLDEN RULE — the archive is history only.** Nothing that is still needed may live in `kamma/archive/`: no open work, later check, text to post or instructions. Work that comes after a thread gets its own draft in `kamma/drafts/` that holds everything it needs. Before archiving, move out every part that someone will need to do work; if in doubt, it is not history. A live file may name an archived thread only to say where something came from.
 
-**Drafts — keep an idea for later.** When the user asks to write a draft or keep an idea for later, write `kamma/drafts/<short-name>.md`: a title, the need and idea, where it came from, what is not checked, and what it waits for. Add to a draft on the same topic. Leave out private data and what you don't know. If git ignores the file, say so. Then stop: no plan, no code.
+**Drafts — keep an idea for later.** When the user asks to write a draft or keep an idea for later, write `kamma/drafts/<short-name>.md`: a title, the need and idea, where it came from, what must stay true, what is not checked, and what it waits for. Add to a draft on the same topic. Leave out private data and what you don't know. If git ignores the file, say so. Then stop: no plan, no code.
 
 **An issue stays open until all of it is done.** Always post the summary comment, with what is still left. Close the issue, or write `closes #N` in the commit message, only if nothing else is left: no other part, no test, no deploy, and for a direct close, no commit. Otherwise write `ref #N`.
 

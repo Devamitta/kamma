@@ -21,7 +21,7 @@ SIZE_LIMITS = {
     "improve": 16500,
     "kamma": 45000,
     "loop": 6000,
-    "quick": 34000,
+    "quick": 34500,
     "SKILL": 16500,
 }
 

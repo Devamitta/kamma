@@ -570,10 +570,11 @@ def get_targets(create: bool) -> list[Target]:
         ]
 
 
-# Every command name sync ever wrote. Anything else is the user's own.
+# Old command names to clean up for the tools below. Do not add newer commands:
+# a file with such a name there is the user's own.
 OLD_NAMES = (
     "0-setup 1-plan 1-plan-egm 2-do 3-review 4-finalize 5-status "
-    "draft eval handoff improve kamma loop one-shot quick status"
+    "eval handoff improve kamma loop one-shot quick status"
 ).split()
 
 # What sync wrote for tools it no longer supports, per folder under the home.
