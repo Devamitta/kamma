@@ -90,7 +90,7 @@ Every tool gets two names. `kamma` is the full single-run cycle. `kamma-rules` i
 
 ### Drafts
 
-A draft keeps an idea that is not ready to plan, in `kamma/drafts/`. Run `/kamma:draft <idea>`, or just ask to "write a draft for now". Planning checks the folder, and removes a draft once it is planned. Leftovers that are separate work go there too. The folder is meant to be in git.
+A draft keeps an idea that is not ready to plan, in `kamma/drafts/`. Run `/kamma:draft <idea>`, or just ask to "write a draft for now". Planning checks the folder, and removes a draft once it is planned. Leftovers that are separate work go there too. So does work that comes after a thread: the archive is history only. The folder is meant to be in git.
 
 ### Loop threads
 

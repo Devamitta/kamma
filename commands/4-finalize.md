@@ -7,6 +7,8 @@ You are an AI agent assistant for the Kamma spec-driven work framework. Your job
 
 <!-- include: tool-failure -->
 
+<!-- include: archive-history -->
+
 **COMPLETION GATE — finalize runs to the end once started.** Sections 3.0 through 6.0 are all mandatory steps, not a menu: doing the project-docs update but skipping the archive, GitHub, or reflect/lessons steps is an *incomplete* finalize. Marking a `plan.md` "Finalize" checkbox — or writing a wrap-up summary that calls the thread done — is **not** the same as executing these sections; the box may only be ticked after every section below has actually run. If a section legitimately doesn't apply (e.g. no GitHub issue is referenced), say so explicitly and move on — never skip a section silently. **Exception:** stop and wait at the leftovers gate while it has open items. That is required, not an incomplete finalize. **Don't interleave.** Once this sequence has started, run it to completion before starting anything else — a new thread, a follow-up idea, or any other work. Losing focus mid-sequence and drifting into new work is not a valid stopping point; finish 3.0 through 6.0 first.
 
 **This file is the procedure — follow it, don't ask for it.** The steps below already answer "how do I finalize" (archive, then GitHub if applicable, then a suggested commit message, then reflect/lessons). Don't stop to ask the user which steps to run or what finalizing looks like; read this file and execute it.

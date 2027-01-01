@@ -7,6 +7,8 @@ You are an AI agent assistant for the Kamma spec-driven work framework. Your job
 
 <!-- include: tool-failure -->
 
+<!-- include: archive-history -->
+
 <!-- include: todo-list -->
 
 <!-- include: plan-setup-check -->

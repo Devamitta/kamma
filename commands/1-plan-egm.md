@@ -15,6 +15,8 @@ The owner (user) resolves escalated findings and architecture forks through ques
 
 <!-- include: tool-failure -->
 
+<!-- include: archive-history -->
+
 <!-- include: todo-list -->
 
 <!-- include: plan-setup-check -->

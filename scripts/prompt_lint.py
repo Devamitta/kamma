@@ -11,18 +11,18 @@ from includes import expand_includes
 SIZE_LIMITS = {
     "0-setup": 8000,
     "1-plan-egm": 33000,
-    "1-plan": 12500,
+    "1-plan": 13000,
     "2-do": 13000,
     "3-review": 14500,
-    "4-finalize": 18500,
+    "4-finalize": 19500,
     "draft": 2000,
     "eval": 10000,
     "handoff": 3000,
     "improve": 16500,
-    "kamma": 44000,
+    "kamma": 45000,
     "loop": 6000,
     "quick": 34000,
-    "SKILL": 16000,
+    "SKILL": 16500,
 }
 
 
